@@ -11,7 +11,8 @@ pub fn build(b: *std.Build) void {
     for ([_][]const u8{ "user32", "gdi32", "dwmapi", "advapi32" }) |lib| module.linkSystemLibrary(lib, .{});
     module.addWin32ResourceFile(.{ .file = b.path("atlas.rc") });
     const exe = b.addExecutable(.{ .name = "MouseAtlas", .root_module = module });
-    exe.subsystem = .windows;
+    // Zig 0.14 uses .Windows; newer Zig uses .windows.
+    exe.subsystem = if (@hasField(@TypeOf(exe.subsystem.?), "windows")) .windows else .Windows;
     b.installArtifact(exe);
     const tests = b.addTest(.{ .root_module = b.createModule(.{
         .root_source_file = b.path("src/core.zig"),

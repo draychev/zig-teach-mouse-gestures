@@ -45,7 +45,7 @@ Progress is local to the Windows account in `HKEY_CURRENT_USER\Software\MouseAtl
 
 ## Build and run on Windows
 
-Install **Zig 0.16.0** and **GNU Make** with `zig` and `make` on `PATH`. From the repository root in PowerShell or Command Prompt:
+Install **Zig 0.14.1 or 0.16.0** and **GNU Make** with `zig` and `make` on `PATH`. From the repository root in PowerShell or Command Prompt:
 
 ```powershell
 make run
