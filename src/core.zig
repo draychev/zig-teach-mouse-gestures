@@ -124,6 +124,8 @@ pub const Review = extern struct {
     attempts: u32 = 0,
     pub fn grade(r: *Review, q: u32, day: u32) void {
         r.attempts +|= 1;
+        // Extra practice before the due date must not inflate the interval.
+        if (q >= 3 and r.due > day) return;
         if (q < 3) {
             r.streak = 0;
             r.interval = 0;
@@ -184,6 +186,9 @@ test "classic intervals, failure and ease floor" {
     var r = Review{};
     r.grade(5, 100);
     try std.testing.expectEqual(101, r.due);
+    r.grade(5, 100);
+    try std.testing.expectEqual(1, r.streak);
+    try std.testing.expectEqual(260, r.ease);
     r.grade(4, 101);
     try std.testing.expectEqual(107, r.due);
     r.grade(3, 107);

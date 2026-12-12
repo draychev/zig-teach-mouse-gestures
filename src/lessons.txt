@@ -64,6 +64,24 @@ Selected text|Move a passage|none|drag|In editors with drag-and-drop editing, gr
 Selected text|Copy a passage in place|ctrl|drag|In supporting editors, keep Ctrl held through the drop. Watch for the copy badge.
 Scrollbar thumb|Scrub through a document|none|drag|Grab the moving thumb, not the track. Drag farther for a bigger jump.
 Scrollbar track|Page toward a position|none|click|Click below the thumb on a standard vertical scrollbar for a page down.
+Explorer column title|Sort by a second field|shift|click|In Details view, click the first sort heading, then Shift-click another heading to break ties.
+Address breadcrumb|Jump to an ancestor folder|none|click|Click a folder name in the Explorer path. The little arrow beside it lists sibling destinations.
+Address bar whitespace|Expose the full folder path|none|click|Click blank space to the right of the breadcrumbs to switch to a text path.
+Explorer Back button|See folder history|none|right|Right-click the navigation arrow to choose a recent location without stepping through each one.
+Explorer item|Read file details in place|none|hover|With pop-up descriptions enabled, wait over an item for type, size and other metadata.
+Explorer file|Send a file to Recycle Bin|none|drag|Drop a disposable local file on the desktop Recycle Bin. Avoid network drives and removable media.
+Recycle Bin|Find the empty command|none|right|Inspect the menu on the desktop icon. Dismiss it without emptying the bin.
+Task View button|Preview virtual desktops|none|hover|Show Task View in Taskbar settings. Pause over its icon to see your desktop strip.
+Task View window|Move an app to another desktop|none|drag|Open Task View. Drag a window thumbnail onto a desktop thumbnail to move it there.
+Task View desktop|Reorder virtual desktops|none|drag|Move a desktop thumbnail along the strip. Its open windows travel with it.
+Start menu pin|Create a Start folder|none|drag|Drop one pinned app directly on top of a second. Open the new folder to rename it.
+Start menu pin|Find Unpin from Start|none|right|Use the menu on a pinned icon. Unpin removes the tile without uninstalling the app.
+Snap group divider|Resize snapped windows together|none|drag|Hover the seam between snapped windows. When the shared handle appears, pull the divider.
+Taskbar group|Show commands for all windows|shift|right|Target a combined taskbar button. Compare its group menu with the menu of a single window.
+Taskbar button|Bring a window up during drop|none|drag|On recent Windows 11 versions hold a file over a running app button, wait for activation, then drop inside a compatible app.
+System tray chevron|Reveal hidden tray icons|none|click|Click the up arrow beside the notification area. You can drag an icon out to keep it visible.
+System tray icon|Keep a status icon visible|none|drag|Drag an icon from the hidden-icons flyout into the visible notification area.
+Desktop background|Find desktop view settings|none|right|Open View to change icon size, alignment and visibility. Use an empty patch of desktop.
 #1 Emacs
 Opening parenthesis|Select a balanced expression|none|double|In Lisp mode hit the opening paren of (* x x). Aim at the outer defun paren for the entire function.
 Closing parenthesis|Select backward by syntax|none|double|Hit the closing delimiter. Emacs finds its matching opener using the mode's syntax table.
@@ -188,6 +206,8 @@ Front thumb button|Learn the forward button|none|forward|Press the forward navig
 Thumb rest|Map a thumb press to middle|none|middle|Optional Options+ drill: assign Middle button to the thumb-rest control, then press it. The pad sees the mapped action only.
 Thumb gesture left|Map a left sweep to Back|none|back|In Options+ choose custom gestures and map left to Back. Hold the thumb-rest switch, sweep left, release. Only the output is checked.
 Thumb gesture right|Map a right sweep to Forward|none|forward|Map right to Forward in an Options+ gesture profile. Hold the thumb rest, sweep right and release. The pad checks the mapped event.
+Thumb gesture up|Map an upward sweep to middle|none|middle|If available in Options+, set Up to Middle button. Hold the gesture button, move up and release. The pad cannot distinguish the physical source.
+Thumb gesture down|Map a downward sweep to right|none|right|If offered, assign Right click to Down in your custom profile. Hold, sweep down and release. Only the resulting right click is checked.
 Wheel center|Practice a wheel-button drag|none|middleDrag|Hold the wheel straight down and move the mouse. Useful for panning in apps that support middle drag.
 Primary button|Keep a steady double-click|none|double|Relax your wrist. Tap twice without sliding. Adjust double-click speed in Additional mouse settings if needed.
 Primary button|Hold the second press|none|words|Think tap, press, sweep, release. Keep the mouse still between presses. Try this on text in Firefox.
