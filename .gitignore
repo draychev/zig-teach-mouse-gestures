@@ -1,0 +1,13 @@
+.zig-cache/
+zig-out/
+*.exe
+*.pdb
+*.obj
+*.log
+*.tmp
+*.dat
+.env*
+*.key
+*.pem
+*.pfx
+*.local

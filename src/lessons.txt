@@ -1,0 +1,194 @@
+#0 Windows
+Explorer file|Choose what happens on drop|none|rightDrag|Hold the RIGHT button to the destination. Release and choose Copy, Move, Create shortcuts here or Cancel.
+Explorer file|Force a copy|ctrl|drag|Keep Ctrl down through release. Look for the plus badge, even between folders on one drive.
+Explorer file|Force a move|shift|drag|Keep Shift down through release, even across drives. Check the Move to label before dropping.
+Explorer file|Make a shortcut|alt|drag|Hold Alt until you drop on the desktop. The original stays in its folder.
+Explorer file|Link with two modifiers|both|drag|Ctrl and Shift together request a shortcut. Watch for the small arrow on the drag image.
+Explorer file|Move on the same drive|none|drag|Drop in another normal folder on the same volume. Check the tooltip: special folders can override this.
+Explorer file|Copy to another drive|none|drag|Drag to another local volume. Explorer normally copies across volumes. Always read the drop hint.
+Explorer item|Toggle one item|ctrl|click|Start with a selection. Add an unrelated item or remove a selected one without clearing the rest.
+Explorer item|Select a continuous range|shift|click|Select the first item normally, then target the last. The order follows the current sort.
+Explorer item|Add a range|both|click|Keep your earlier selection and extend from the focused item to this endpoint.
+Folder background|Marquee several items|none|drag|Start on empty space. Draw a box through the icons. Release when the right items light up.
+Folder background|Toggle a marquee|ctrl|drag|Start outside an icon and sweep a box over items to invert membership in the selection.
+Explorer item|Inspect properties|alt|double|Keep Alt held for both clicks. This opens Properties instead of launching the file.
+Explorer item|Open the classic context menu|shift|right|On Windows 11, bypass the short menu and go straight to Show more options.
+Explorer item|See quick actions|none|right|The top row includes common file actions. Hover an unfamiliar icon to see its name.
+Explorer folder|Open in another tab|none|middle|On recent Windows 11 Explorer builds, press the wheel on a folder to keep your current view.
+Explorer tab|Close one folder tab|none|middle|Press the wheel on the tab label. You do not need to aim for the small X.
+Explorer tab|Reorder folder tabs|none|drag|Move along the tab strip. Recent versions also let you drag out to a separate window.
+Explorer folder|Go back one location|none|back|Use the rear navigation button, not the thumb-rest gesture switch. History is per tab.
+Explorer folder|Go forward again|none|forward|After going back, use the front navigation button to retrace the path.
+Folder background|Increase thumbnail size|ctrl|up|Roll toward the front of the mouse. Continue to move through views up to extra large icons.
+Folder background|Fit more files on screen|ctrl|down|Roll toward your palm to shrink thumbnails and cycle into denser layouts.
+Desktop background|Enlarge desktop icons|ctrl|up|Click an empty desktop area first. This changes desktop icons independently of Explorer.
+Desktop background|Shrink desktop icons|ctrl|down|Focus the desktop first. Short detents make small changes easier than free spin.
+Column title|Reverse the sort order|none|click|In Details view click the current sort column again. Watch the direction arrow flip.
+Column divider|Fit a column to its contents|none|double|Aim at the right edge of the column heading when the resize pointer appears.
+Column divider|Set a custom column width|none|drag|Grab the right border of the heading and pull it sideways.
+Column title|Rearrange metadata columns|none|drag|Drag a Details heading along the row. Release at the insertion indicator.
+Column title|Choose visible details|none|right|Turn fields such as Date created or Dimensions on and off from the heading menu.
+Explorer file|Pin a folder to Quick access|none|drag|Drag a folder onto Quick access in the navigation pane. Check for Pin before releasing.
+Selected file name|Rename without the keyboard|none|click|Select once, pause longer than a double-click, then click the name again. Edit the stem, not the extension.
+Title bar|Maximize or restore|none|double|Use empty space away from the caption buttons. Repeat to return to the old size.
+Title bar|Snap to half the screen|none|drag|Pull to the left or right screen edge until a preview appears. Release and choose a partner window.
+Title bar|Snap into a quarter|none|drag|Aim at a screen corner rather than an edge. Release inside the quarter-screen preview.
+Title bar|Maximize by throwing upward|none|drag|Pull right to the top screen edge. Wait for the full-screen outline before letting go.
+Title bar|Choose a snap zone|none|drag|On Windows 11 drag toward the top center, enter the Snap Bar, then drop into a zone.
+Maximize button|Preview snap layouts|none|hover|Rest on Maximize without clicking, then choose a zone. Enable Snap windows under System > Multitasking.
+Title bar|Minimize the other windows|none|shake|Enable Title bar window shake in Multitasking. Hold left and reverse sideways three times. Repeat to restore.
+Window top edge|Stretch vertically|none|double|When the vertical resize cursor appears, double-click. Width stays fixed in supported resizable windows.
+Window corner|Resize in two dimensions|none|drag|Wait for the diagonal cursor. Move the corner, keeping the opposite corner anchored.
+Title bar|Open the window system menu|none|right|Try empty caption space in a standard window for Restore, Move, Size and Close.
+Window app icon|Open the control menu|none|click|Use the small icon at the far left of a classic title bar.
+Window app icon|Close a classic window|none|double|The upper-left title icon is a second close target. Practice with saved work.
+Taskbar app|Open another instance|shift|click|Use a running app that supports multiple windows, such as File Explorer.
+Taskbar app|Launch another window by wheel|none|middle|Press the wheel on a running taskbar icon. Single-instance apps may just activate.
+Taskbar group|Cycle within one app|ctrl|click|Repeat while holding Ctrl to step through the windows in this group.
+Taskbar app|Request administrator launch|both|click|On a supported app this requests elevation. Cancel the prompt if you are just exploring.
+Taskbar app|Reach Move and Size|shift|right|Use an ungrouped button for the old window menu. A group offers group commands instead.
+Taskbar app|Show the jump list|none|right|Look for recent files, pinned destinations and app-specific tasks.
+Taskbar app|Peek at open windows|none|hover|Wait for thumbnails. Hover a thumbnail to preview the window without switching.
+Taskbar thumbnail|Close from a preview|none|middle|Point to a window thumbnail, not the app button. Press the wheel to close that window.
+Taskbar app|Rearrange pinned apps|none|drag|Slide the icon along the taskbar. Other buttons shift to show the new position.
+Start button|Open the power user menu|none|right|Quick access to Device Manager, Terminal, Settings and other system tools.
+Taskbar far corner|Reveal the desktop|none|click|Enable the far corner option in Taskbar behaviors. Click the thin strip again to restore.
+Taskbar clock|Open calendar and notifications|none|click|Use the date and time area. Select the chevron if the calendar is collapsed.
+Volume icon|Turn volume down|none|down|On recent Windows 11 builds scroll over the speaker icon, without opening Quick Settings.
+Volume icon|Turn volume up|none|up|Use a single notch over the speaker in the system tray.
+Inactive window|Scroll without switching|none|down|Enable Scroll inactive windows when hovering over them in Bluetooth & devices > Mouse.
+Text editor|Select a word|none|double|Click twice on the word itself. Punctuation boundaries depend on the editor.
+Text editor|Extend by whole words|none|words|Keep the second press down and sweep across neighboring words. Reverse to shorten.
+Text editor|Select to a distant endpoint|shift|click|Place the caret, scroll to the endpoint, then extend. No need to keep the button down.
+Selected text|Move a passage|none|drag|In editors with drag-and-drop editing, grab inside a selection and release at the insertion bar.
+Selected text|Copy a passage in place|ctrl|drag|In supporting editors, keep Ctrl held through the drop. Watch for the copy badge.
+Scrollbar thumb|Scrub through a document|none|drag|Grab the moving thumb, not the track. Drag farther for a bigger jump.
+Scrollbar track|Page toward a position|none|click|Click below the thumb on a standard vertical scrollbar for a page down.
+#1 Emacs
+Opening parenthesis|Select a balanced expression|none|double|In Lisp mode hit the opening paren of (* x x). Aim at the outer defun paren for the entire function.
+Closing parenthesis|Select backward by syntax|none|double|Hit the closing delimiter. Emacs finds its matching opener using the mode's syntax table.
+String quote|Select a string constant|none|double|In C mode try the opening quote. Emacs uses syntax and heuristics to find the other delimiter.
+Symbol underscore|Select an entire symbol|none|double|In C mode aim at the underscore in item_count. Symbol syntax can reach farther than a word.
+Buffer word|Select a word in the buffer|none|double|Aim inside a word rather than at a delimiter. Major modes define word boundaries.
+Buffer text|Sweep in words|none|words|Hold mouse-1 on the second press. Drag either way, adding complete words.
+Buffer line|Mark one line|none|triple|Three quick presses of mouse-1 select the line containing the click.
+Buffer lines|Sweep in whole lines|none|lines|Keep the third press down. Move vertically to include neighboring lines.
+Buffer text|Set point|none|click|Mouse-1 moves point and selects the Emacs window under the pointer.
+Buffer text|Activate the region|none|drag|Mouse-1 sets mark at the start and point at release. Kill-ring copying depends on mouse-drag-copy-region.
+Buffer text|Select a rectangular region|meta|drag|C-M-mouse-1 means Ctrl and Meta, typically Alt on Windows. Pull diagonally across columns.
+Buffer edge|Scroll while marking|none|drag|In Emacs carry the drag past the top or bottom. Distance outside controls speed. Here finish on B.
+Buffer text|Adjust an active region|none|right|With context-menu-mode off, mouse-3 moves the nearer end and saves the adjusted region.
+Buffer text|Mark from point|none|right|With no active region and classic mouse-3, set mark at point and point at the click.
+Region endpoint|Kill the selected text|none|twiceRight|Classic mouse-save-then-kill: click twice in the same place. The second click removes the region.
+Buffer text|Yank at a click|none|middle|Mouse-2 runs mouse-yank-primary. Selection sources vary by platform; mouse-yank-at-point can keep point fixed.
+Buffer text|Pick another buffer|ctrl|click|C-mouse-1 opens the buffer menu in graphical Emacs.
+Buffer text|Inspect faces and properties|ctrl|middle|C-mouse-2 brings up text-property menus. Try a syntax-highlighted token.
+Buffer text|Show mode commands|ctrl|right|C-mouse-3 shows mode-specific menus. The contents depend on menu-bar mode.
+Buffer text|Change the default face|shift|click|S-mouse-1 normally shows a face menu. Mouse-Shift-Adjust mode changes this binding.
+Region endpoint|Extend in shift-adjust mode|shift|click|Enable mouse-shift-adjust-mode first. Target a new endpoint for the region.
+Buffer text|Open a context menu|none|right|With context-menu-mode on, mouse-3 shows context actions instead of save-then-kill.
+Mode line|Select its window|none|click|Use blank mode-line space. Buffer names and mode names have their own bindings.
+Mode line|Give a window more height|none|drag|Pull the mode line vertically. Minimum window heights limit how far it moves.
+Window divider|Resize side by side|none|drag|Pull the boundary between two adjacent mode lines horizontally.
+Mode line|Fill the frame|none|middle|Click blank mode-line space with mouse-2 to remove the other windows from this frame.
+Mode line|Delete just this window|none|right|Mouse-3 on blank space removes one split, not its buffer. The last window stays.
+Mode line|Split side by side|ctrl|middle|C-mouse-2 on the mode line creates a vertical boundary near the click.
+Buffer name|Discover mode-line bindings|none|hover|Pause over the buffer name or a mode indicator. Read the tooltip for its local actions.
+Buffer text|Scale text up|ctrl|up|With mouse-wheel-mode active, increase the text scale in this buffer.
+Buffer text|Scale text down|ctrl|down|Reduce the buffer text scale. This is separate from the frame's default font.
+Long code line|Scroll horizontally|shift|down|Use a truncated long line. A numeric prefix can change the horizontal step.
+Long code line|Pan with a tilt wheel|none|rightTilt|Set mouse-wheel-tilt-scroll non-nil and use a driver that sends horizontal wheel events.
+Image buffer|Zoom an image|ctrl|up|In Image mode, put the pointer over the image and scale it with the wheel.
+Help reference|Follow a cross-reference|none|middle|Use mouse-2 on a linked Help reference. In ordinary text the same button can yank.
+Dired file name|Visit from Dired|none|middle|Mouse-2 on a file name opens it in another window with the standard Dired binding.
+#2 Terminal
+Output columns|Select a rectangular block|alt|drag|Pick only the worker names across two rows. Hold Alt and pull diagonally to exclude the status column.
+Console output|Select a continuous stream|none|drag|Start inside a row. Crossing to the next line includes the end of the first one.
+Hostname|Select one token|none|double|Windows Terminal uses wordDelimiters to decide if punctuation breaks a path or hostname.
+Console output|Grow by whole words|none|words|Keep the second press down. Sweep across the tokens and release at the final word.
+Console row|Select a full line|none|triple|Press three times at the same position. Compare a wrapped command with two independent lines.
+Console output|Grow by whole lines|none|lines|Keep the third press down. Pull vertically to add complete output lines.
+Selection endpoint|Extend without dragging|shift|click|Start a selection, scroll, then target its new endpoint while holding Shift.
+Selected output|Clear the highlight|none|click|A plain click dismisses the selection without copying under default settings.
+Selected output|Copy and clear|none|right|With default settings this copies and deselects. With copyOnSelect enabled this can paste instead.
+Empty prompt|Paste from the clipboard|none|right|With no selection, the default action pastes. Newlines can run commands. This pad never accesses the clipboard.
+Selected output|Copy then paste|none|twiceRight|Default settings only. First press copies and clears, next pastes. Rehearse here, away from a live prompt.
+Mouse-aware program|Override VT mouse reporting|shift|drag|Inside a mouse-aware program like tmux, Shift lets Terminal select instead of forwarding the mouse.
+Detected URL|Open a hyperlink|ctrl|click|Use an underlined link. Automatic URL detection depends on Terminal settings.
+Console output|Enlarge terminal text|ctrl|up|Increase font size for this running pane without changing its saved profile.
+Console output|Reduce terminal text|ctrl|down|Roll back toward your palm to fit more rows and columns.
+Console output|Increase pane opacity|meta|up|Ctrl and Alt with the wheel adjust transparency on supported Windows Terminal versions.
+Console output|Make the pane translucent|meta|down|Lower the active pane's opacity. Appearance depends on acrylic and system settings.
+Scrollback|Read earlier output|none|up|Over a normal shell buffer, roll toward the front. Full-screen programs can handle the wheel themselves.
+Scrollback|Return toward the prompt|none|down|Roll toward your palm to move toward the newest output.
+Terminal tab|Close a tab|none|middle|Press the wheel on the tab label. Multiple panes may trigger a confirmation.
+Terminal tab|Rearrange sessions|none|drag|Slide a tab along the tab row and release at the desired insertion point.
+Terminal tab|Open the tab menu|none|right|Look for Duplicate Tab, Rename Tab, Color and close actions.
+Terminal tab|Rename a session|none|double|Double-click the tab label in recent Terminal versions to edit the title.
+New tab button|Open the default profile|none|click|The plus sign uses your configured default profile. The chevron offers alternatives.
+New tab button|Split with default profile|alt|click|Hold Alt on the plus button to create a pane in the active tab.
+Profile menu item|Split with another profile|alt|click|Open the dropdown first. Alt on a profile creates a pane instead of a tab.
+Profile menu item|Launch in a new window|shift|click|Select a dropdown profile with Shift held to start it in another Terminal window.
+Pane divider|Resize a pane|none|drag|On versions with draggable borders, pull the divider separating two panes.
+File in Explorer|Insert a file path|none|drag|Drop a file into the Terminal input area to insert its path. Check quoting before using it.
+#3 Firefox
+Page text|Select by whole words|none|words|Keep the second click down. Pull across adjacent words, then reverse to contract the range.
+Page text|Select one word|none|double|Use the center of a word. Punctuation and trailing spaces affect the boundary.
+Page paragraph|Select a paragraph|none|triple|Use three quick clicks in one text block. Page layout can change the selection boundary.
+Page text|Select across a long page|shift|click|Click the start first. Scroll as far as needed, then extend to the last character.
+Link text|Select without opening|alt|drag|Hold Alt before starting. Sweep over the letters instead of dragging the link itself.
+Table cell|Select a whole cell|ctrl|click|Try a real HTML table, not a CSS grid. Repeat on other cells to add them.
+Table cells|Select a block of cells|ctrl|drag|Start inside a table cell. Pull diagonally across rows and columns.
+Scrollbar track|Jump to a position|shift|click|Target the track above or below the thumb to jump rather than page.
+Wide page|Scroll sideways|shift|down|Use content wider than its container. Reverse the wheel to go back.
+Blank page area|Start autoscrolling|none|auto|Enable Use autoscrolling. Press and release the wheel, then move away. Distance sets speed. Click again to stop.
+Back button|Open previous page in a tab|none|middle|Keep the current page intact. Use the toolbar arrow rather than the thumb button.
+Forward button|Open next page in a tab|none|middle|After navigating back, press the wheel on Forward to branch into a new tab.
+Reload button|Duplicate the current tab|none|middle|Press the wheel on the circular arrow. The original stays open.
+Reload button|Duplicate in the background|shift|middle|Hold Shift while pressing the wheel on Reload. Tab focus preferences can reverse this.
+Reload button|Bypass the cache|shift|click|Use the toolbar button to request a fresh page instead of relying on cached resources.
+Page link|Open in a background tab|none|middle|Press the wheel on a link. The usual default keeps you on the current page.
+Page link|Open another tab with Ctrl|ctrl|click|Use a left click with Ctrl for the same default result as a wheel click.
+Page link|Open and switch to the tab|both|click|Shift reverses the usual new-tab focus preference for this click.
+Page link|Reverse middle-click focus|shift|middle|If links normally load behind the current tab, this brings the new one forward.
+Page link|Open in a new window|shift|click|Use Shift alone to break out into a separate browser window.
+Page link|Download via toolbar|none|drag|Drop the link on the Downloads button. Pin it first if the toolbar hides it.
+Page link|Save a link as a bookmark|none|drag|Drop the link between entries on the Bookmarks Toolbar. Watch for the insertion marker.
+Selected text|Search in a new tab|none|drag|Grab inside the selection. Drop it on the plus button to search with your default engine.
+Browser tab|Close without aiming at X|none|middle|Press the wheel anywhere on the tab label. Try a disposable tab.
+Browser tab|Copy a tab to a position|ctrl|drag|Hold Ctrl through release at the new spot on the strip. Check for the copy indicator.
+Browser tab|Reorder a tab|none|drag|Slide along the tab strip until the insertion marker reaches the new location.
+Browser tab|Detach into another window|none|drag|Pull the tab clear of the tab strip and release outside the browser.
+Browser tab|Toggle a nonadjacent tab|ctrl|click|Add or remove individual tabs. A group can be moved or closed together.
+Browser tab|Select a run of tabs|shift|click|Start with one tab active, then target the last tab of the range.
+Browser tab|Read two pages side by side|alt|click|On builds with Split View, target another tab. To exit, right-click a tab and choose Separate Split View.
+Split view tab|Find Separate Split View|none|right|Choose Separate Split View in the menu. Both pages remain open as tabs.
+Browser tab|Find pin and mute actions|none|right|Inspect the tab menu for Pin Tab, Mute Tab and other tab actions.
+Back button|Show recent tab history|none|right|Right-click an arrow for this tab's history. Pick a destination several steps away.
+Page area|Navigate backward|none|back|The rear thumb button usually sends Back. Custom driver profiles can change this.
+Page area|Navigate forward|none|forward|Use the front navigation button after going back in this tab.
+Page area|Zoom in|ctrl|up|Roll forward. Firefox remembers zoom per site. Ctrl+0 resets it.
+Page area|Zoom out|ctrl|down|Roll toward your palm to see more content at once.
+Page area|Go back with the wheel|alt|up|With default Windows wheel bindings, Alt and the wheel travel through session history.
+Page area|Go forward with the wheel|alt|down|Use after going back. Custom mousewheel preferences and drivers can intercept this.
+Bookmark folder|Open a folder of tabs|none|middle|Try a small bookmarks folder. Pressing the wheel opens its entries together.
+Bookmark|Open without leaving this page|none|middle|Press the wheel on a single bookmark rather than its folder.
+Bookmark|Reposition a bookmark|none|drag|Move it along the Bookmarks Toolbar or into a folder.
+Home button|Set a new home page|none|drag|In Firefox drag a tab onto the Home button, then confirm. Add Home via Customize Toolbar if needed.
+Address bar star|Bookmark the current page|none|click|Click the hollow star to save. Click the filled star to edit the bookmark.
+Overflowing tab strip|Reveal hidden tabs|none|down|When the strip overflows, roll over it instead of over the page to move along the tabs.
+#4 M720
+Precision wheel|Feel a single detent|none|down|Use the physical mode button behind the wheel to engage ratchet mode. Roll one notch toward your palm. The switch itself sends no click.
+Free-spin wheel|Travel a long document|none|up|Toggle the mechanical wheel mode, flick forward, then brake with a fingertip. Windows reports scrolling, not the switch position.
+Wheel center|Press without scrolling|none|middle|Push straight down on the wheel, avoiding sideways pressure. The button behind the wheel is not middle click.
+Wheel left edge|Send horizontal scroll left|none|leftTilt|Push the wheel sideways to the left. In Options+ choose horizontal scroll if the tilt sends another action.
+Wheel right edge|Send horizontal scroll right|none|rightTilt|Push right without rolling. The pad expects a Windows horizontal wheel event.
+Rear thumb button|Learn the back button|none|back|Press the rear of the two navigation buttons. Default Back reports XBUTTON1. Easy-Switch changes devices instead.
+Front thumb button|Learn the forward button|none|forward|Press the forward navigation button. Default Forward reports XBUTTON2. Check per-app assignments in Options+.
+Thumb rest|Map a thumb press to middle|none|middle|Optional Options+ drill: assign Middle button to the thumb-rest control, then press it. The pad sees the mapped action only.
+Thumb gesture left|Map a left sweep to Back|none|back|In Options+ choose custom gestures and map left to Back. Hold the thumb-rest switch, sweep left, release. Only the output is checked.
+Thumb gesture right|Map a right sweep to Forward|none|forward|Map right to Forward in an Options+ gesture profile. Hold the thumb rest, sweep right and release. The pad checks the mapped event.
+Wheel center|Practice a wheel-button drag|none|middleDrag|Hold the wheel straight down and move the mouse. Useful for panning in apps that support middle drag.
+Primary button|Keep a steady double-click|none|double|Relax your wrist. Tap twice without sliding. Adjust double-click speed in Additional mouse settings if needed.
+Primary button|Hold the second press|none|words|Think tap, press, sweep, release. Keep the mouse still between presses. Try this on text in Firefox.
+Primary button|Hold the third press|none|lines|Think tap, tap, press, sweep. Try this on three rows of output in Windows Terminal.
