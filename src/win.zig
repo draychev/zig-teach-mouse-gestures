@@ -35,6 +35,10 @@ var height: i32 = 0;
 var zoom: i32 = 1000;
 var ox: i32 = 0;
 var oy: i32 = 0;
+// The practice pane stays anchored at the right edge. Extra space goes to
+// the lesson table instead of magnifying the entire UI on large monitors.
+pub var left: i32 = 0;
+pub var bottom: i32 = 800;
 var fonts = [_][3]w.HFONT{.{ null, null, null }} ** 48;
 pub fn logical(p: Point) Point {
     return .{ .x = @divFloor((p.x - ox) * 1000, zoom), .y = @divFloor((p.y - oy) * 1000, zoom) };
@@ -55,16 +59,17 @@ pub fn start(out: w.HDC) bool {
         }
         width = r.right;
         height = r.bottom;
-        zoom = @max(1, @min(@divTrunc(width * 1000, 1200), @divTrunc(height * 1000, 800)));
-        ox = @divTrunc(width - w.MulDiv(1200, zoom, 1000), 2);
-        oy = @divTrunc(height - w.MulDiv(800, zoom, 1000), 2);
+        zoom = @max(1, @min(w.MulDiv(int(w.GetDpiForWindow(window)), 1000, 96), @divTrunc(width * 1000, 1200), @divTrunc(height * 1000, 800)));
+        ox = width - w.MulDiv(1200, zoom, 1000);
+        left = -w.MulDiv(ox, 1000, zoom);
+        bottom = w.MulDiv(height, 1000, zoom);
         mem = w.CreateCompatibleDC(out);
         bitmap = w.CreateCompatibleBitmap(out, width, height);
         original = w.SelectObject(mem, bitmap);
     }
     dc = mem;
     _ = w.SaveDC(dc);
-    _ = w.SetDCBrushColor(dc, rgb(0x0c1019));
+    _ = w.SetDCBrushColor(dc, rgb(0xf0f0f0));
     _ = w.FillRect(dc, &r, @ptrCast(@alignCast(w.GetStockObject(w.DC_BRUSH))));
     _ = w.SetMapMode(dc, w.MM_ANISOTROPIC);
     _ = w.SetWindowExtEx(dc, 1000, 1000, null);
@@ -79,7 +84,15 @@ pub fn end(out: w.HDC) void {
     _ = w.RestoreDC(dc, -1);
     _ = w.BitBlt(out, 0, 0, width, height, dc, 0, 0, w.SRCCOPY);
 }
-pub fn box(r: Rect, radius: i32, color: u32) void {
+pub fn box(r: Rect, color: u32) void {
+    _ = w.SetDCBrushColor(dc, rgb(color));
+    _ = w.Rectangle(dc, r.x, r.y, r.x + r.width + 1, r.y + r.height + 1);
+}
+pub fn frame(r: Rect, border: u32, fill: u32) void {
+    box(r, border);
+    box(rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), fill);
+}
+pub fn mouseShape(r: Rect, radius: i32, color: u32) void {
     _ = w.SetDCBrushColor(dc, rgb(color));
     _ = w.RoundRect(dc, r.x, r.y, r.x + r.width + 1, r.y + r.height + 1, radius * 2, radius * 2);
 }

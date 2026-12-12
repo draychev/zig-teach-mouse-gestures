@@ -38,28 +38,43 @@ var started: u64 = 0;
 var phase: i32 = 0;
 var pointer = false;
 var reduced = false;
-const ink = 0xf1f5ff;
-const muted = 0xa5b3cd;
-const slate = 0x1e293d;
-const panel = 0x141c2b;
-const dark = 0x0c1019;
-const mint = 0x68ebc5;
-const coral = 0xff977e;
-const accents = [_]u32{ 0x78baff, 0xc2a0ff, 0x68ebc5, 0xffab74, 0xf2d36f };
-const pad = rect(376, 277, 774, 255);
+const ink = 0x171717;
+const muted = 0x505963;
+const slate = 0xe5e9ee;
+const paper = 0xffffff;
+const rule = 0xb7bdc4;
+const blue = 0x005a9e;
+const hoverFill = 0xe4f3ff;
+const selected = 0xcce8ff;
+const success = 0x087338;
+const warning = 0xa73510;
+const pad = rect(408, 246, 782, 258);
 const source = rect(426, 357, 272, 105);
 const dest = rect(872, 390, 224, 100);
-const list = rect(28, 226, 293, 495);
-const rows = 9;
+const rowHeight = 22;
+var list = rect(8, 108, 386, 660);
+var rows: usize = 30;
+var scrolling = false;
+var thumbOffset: i32 = 0;
+fn thumb(n: usize) g.Rect {
+    return rect(383, list.y + int(first * rows * rowHeight / n), 9, int(rows * rows * rowHeight / n));
+}
+fn scrollToPointer() void {
+    var ids: [cards.len]usize = undefined;
+    const n = collect(&ids);
+    if (n > rows) {
+        const pixels = list.height - thumb(n).height;
+        const y = std.math.clamp(mouse.y - list.y - thumbOffset, 0, pixels);
+        first = @intCast(w.MulDiv(y, int(n - rows), pixels));
+    }
+    refresh();
+}
 var tmp: [512]u8 = undefined;
 fn fmt(comptime format: []const u8, args: anytype) []const u8 {
     return std.fmt.bufPrint(&tmp, format, args) catch "";
 }
 fn card() core.Card {
     return cards[index];
-}
-fn accent() u32 {
-    return accents[card().section];
 }
 fn hidden() bool {
     return mode != .learn and !hint and !solved;
@@ -273,13 +288,20 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
             wait = 0;
             stroke = .{};
         },
-        w.WM_CAPTURECHANGED => held = false,
+        w.WM_CAPTURECHANGED => {
+            held = false;
+            scrolling = false;
+        },
         w.WM_MOUSELEAVE => {
             mouse = .{ .x = -1, .y = -1 };
             hover = 0;
             refresh();
         },
         w.WM_MOUSEMOVE => {
+            if (scrolling) {
+                scrollToPointer();
+                return 0;
+            }
             var tracker = w.TRACKMOUSEEVENT{ .cbSize = @sizeOf(w.TRACKMOUSEEVENT), .dwFlags = w.TME_LEAVE, .hwndTrack = hwnd, .dwHoverTime = 0 };
             _ = w.TrackMouseEvent(&tracker);
             if (held) stroke.move(mouse);
@@ -308,7 +330,7 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
             begin(if (high == 1) .back else .forward);
             return 1;
         },
-        w.WM_LBUTTONUP => finish(.click),
+        w.WM_LBUTTONUP => if (scrolling) release() else finish(.click),
         w.WM_RBUTTONUP => finish(.right),
         w.WM_MBUTTONUP => finish(.middle),
         w.WM_XBUTTONUP => {
@@ -328,8 +350,8 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
                 first = 0;
                 browse(index);
             }
-            if (wp == w.VK_RIGHT and mode == .learn) step(false);
-            if (wp == w.VK_LEFT and mode == .learn) step(true);
+            if ((wp == w.VK_RIGHT or wp == w.VK_DOWN) and mode == .learn) step(false);
+            if ((wp == w.VK_LEFT or wp == w.VK_UP) and mode == .learn) step(true);
             if (wp == w.VK_RETURN and solved) grade(4);
             if (wp == w.VK_F1 and !summary and !solved) {
                 hint = mode != .learn;
@@ -351,25 +373,25 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
     }
     return 0;
 }
-const examBtn = rect(855, 29, 139, 45);
-const reviewBtn = rect(1005, 29, 165, 45);
-const prevBtn = rect(954, 707, 88, 44);
-const nextBtn = rect(1052, 707, 98, 44);
-const demoBtn = rect(376, 707, 148, 44);
-const clearBtn = rect(276, 170, 38, 42);
-const motionBtn = rect(534, 707, 174, 44);
-const returnBtn = rect(53, 665, 245, 46);
-const skipBtn = rect(53, 602, 245, 46);
-const againBtn = rect(610, 511, 310, 53);
-const tabPos = [_]i32{ 242, 379, 493, 621, 736, 842 };
+const examBtn = rect(929, 6, 125, 27);
+const reviewBtn = rect(1061, 6, 129, 27);
+const prevBtn = rect(1000, 514, 92, 29);
+const nextBtn = rect(1098, 514, 92, 29);
+const demoBtn = rect(408, 514, 140, 29);
+const clearBtn = rect(337, 48, 57, 27);
+const motionBtn = rect(555, 514, 115, 29);
+const returnBtn = rect(207, 310, 175, 29);
+const skipBtn = rect(20, 310, 175, 29);
+const againBtn = rect(670, 322, 248, 31);
+const tabPos = [_]i32{ 8, 119, 215, 324, 424, 519 };
 fn tab(i: usize) g.Rect {
-    return rect(tabPos[i], 29, tabPos[i + 1] - tabPos[i] - 7, 45);
+    return rect(g.left + tabPos[i], 6, tabPos[i + 1] - tabPos[i] + 1, 32);
 }
 fn rowRect(k: usize) g.Rect {
-    return rect(list.x, list.y + int(k) * 55, 285, 52);
+    return rect(list.x + 1, list.y + int(k) * rowHeight, list.width - 13, rowHeight);
 }
 fn rateBtn(k: usize) g.Rect {
-    return rect(376 + int(k) * 196, 707, 185, 44);
+    return rect(408 + int(k) * 197, 514, 190, 29);
 }
 const grades = [_]u32{ 1, 3, 4, 5 };
 fn controls() bool {
@@ -415,6 +437,19 @@ fn controls() bool {
         }
         var ids: [cards.len]usize = undefined;
         const n = collect(&ids);
+        if (n > rows and list.has(mouse) and mouse.x >= 382) {
+            const handle = thumb(n);
+            thumbOffset = if (handle.has(mouse)) mouse.y - handle.y else @divTrunc(handle.height, 2);
+            scrolling = true;
+            _ = w.SetCapture(g.window);
+            scrollToPointer();
+            return true;
+        }
+        if (relatedAt(mouse)) |i| {
+            length = 0;
+            browse(i);
+            return true;
+        }
         for (0..@min(n -| first, rows)) |k| if (rowRect(k).has(mouse)) {
             browse(ids[first + k]);
             return true;
@@ -451,17 +486,18 @@ fn hot(r: g.Rect) bool {
     pointer = true;
     return true;
 }
-fn button(r: g.Rect, s: []const u8, fill: u32) void {
+fn button(r: g.Rect, s: []const u8, primary: bool) void {
     const over = hot(r);
-    box(r, 11, if (over) ink else fill);
-    text(r, 16, .bold, if (over or fill != slate) dark else ink, .center, s);
+    g.frame(r, if (over or primary) blue else 0x999999, if (over) hoverFill else 0xe9e9e9);
+    if (primary) g.frame(rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), blue, if (over) hoverFill else 0xf5f5f5);
+    text(r, 14, .normal, ink, .center, s);
 }
 fn label(x: i32, y: i32, width: i32, s: []const u8, c: u32) void {
-    text(rect(x, y, width, 25), 14, .mono, c, .start, s);
+    text(rect(x, y, width, 23), 14, .normal, c, .start, s);
 }
 fn meter(x: i32, y: i32, width: i32, n: usize, all: usize, c: u32) void {
-    box(rect(x, y, width, 6), 3, slate);
-    if (n > 0) box(rect(x, y, @divTrunc(width * int(n), int(all)), 6), 3, c);
+    box(rect(x, y, width, 6), slate);
+    if (n > 0) box(rect(x, y, @divTrunc(width * int(n), int(all)), 6), c);
 }
 fn arrow(x: i32, y: i32, dx: i32, dy: i32, color: u32) void {
     line(x, y, x + dx, y + dy, 3, color);
@@ -471,23 +507,23 @@ fn arrow(x: i32, y: i32, dx: i32, dy: i32, color: u32) void {
     line(x + dx, y + dy, x + dx - ax - ay, y + dy - ay + ax, 3, color);
 }
 fn mouseMap(x: i32, y: i32, a: Action, c: u32) void {
-    const body = 0x34435b;
+    const body = 0x89949f;
     const wheelColor: u32 = switch (a) {
         .middle, .middleDrag, .up, .down, .leftTilt, .rightTilt, .auto => c,
         else => ink,
     };
-    box(rect(x - 43, y, 86, 131), 42, body);
-    box(rect(x - 39, y + 4, 78, 123), 39, slate);
+    g.mouseShape(rect(x - 43, y, 86, 131), 42, body);
+    g.mouseShape(rect(x - 39, y + 4, 78, 123), 39, slate);
     const right = a == .right or a == .rightDrag or a == .twiceRight;
     const side = a == .back or a == .forward;
-    if (!side and a != .hover and wheelColor != c) box(rect(if (right) x + 3 else x - 38, y + 10, 35, 57), 16, c);
-    line(x, y, x, y + 67, 3, dark);
-    line(x - 39, y + 69, x + 39, y + 69, 2, dark);
-    box(rect(x - 10, y + 16, 20, 41), 9, dark);
-    box(rect(x - 6, y + 19, 12, 35), 6, wheelColor);
+    if (!side and a != .hover and wheelColor != c) g.mouseShape(rect(if (right) x + 3 else x - 38, y + 10, 35, 57), 16, c);
+    line(x, y, x, y + 67, 2, body);
+    line(x - 39, y + 69, x + 39, y + 69, 2, body);
+    g.mouseShape(rect(x - 10, y + 16, 20, 41), 9, paper);
+    g.mouseShape(rect(x - 6, y + 19, 12, 35), 6, wheelColor);
     for (0..5) |i| line(x - 5, y + 25 + int(i) * 5, x + 6, y + 25 + int(i) * 5, 1, slate);
-    box(rect(x - 49, y + 37, 8, 23), 4, if (a == .forward) c else body);
-    box(rect(x - 49, y + 65, 8, 23), 4, if (a == .back) c else body);
+    box(rect(x - 49, y + 37, 8, 23), if (a == .forward) c else body);
+    box(rect(x - 49, y + 65, 8, 23), if (a == .back) c else body);
     switch (a) {
         .up => arrow(x + 59, y + 66, 0, -43, c),
         .down => arrow(x + 59, y + 23, 0, 43, c),
@@ -499,8 +535,7 @@ fn mouseMap(x: i32, y: i32, a: Action, c: u32) void {
 }
 fn tile(r: g.Rect, name: []const u8, tag: []const u8, color: u32) void {
     const over = r.has(mouse);
-    box(r, 15, if (over) ink else color);
-    box(rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), 14, if (over) 0x273954 else panel);
+    g.frame(r, color, if (over) selected else paper);
     text(rect(r.x + 8, r.y + 8, r.width - 16, 28), 14, .mono, color, .center, tag);
     if (!hidden() and example(r, color)) return;
     text(rect(r.x + 6, r.y + 38, r.width - 12, 44), if (name.len > 22) @as(usize, 16) else 19, .bold, ink, .center, name);
@@ -510,8 +545,8 @@ fn contains(s: []const u8, part: []const u8) bool {
 }
 fn chip(x: i32, y: i32, width: i32, s: []const u8, active: bool, c: u32) void {
     const r = rect(x, y, width, 22);
-    if (active) box(r, 4, c);
-    text(r, 16, .mono, if (active) dark else ink, .center, s);
+    if (active) box(r, c);
+    text(r, 16, .mono, if (active) paper else ink, .center, s);
 }
 // Show the effect of a gesture, rather than just its button sequence.
 fn example(r: g.Rect, c: u32) bool {
@@ -525,10 +560,10 @@ fn example(r: g.Rect, c: u32) bool {
     const y = r.y + 39;
     if (contains(targetName, "Explorer file") and a.moves()) {
         const cx = mid - 64;
-        box(rect(cx - 19, y + 4, 19, 13), 4, 0xe6ae62);
-        box(rect(cx - 19, y + 9, 41, 26), 4, 0xffd17d);
-        box(rect(cx - 16, y + 14, 36, 6), 2, ink);
-        box(rect(cx - 19, y + 18, 41, 18), 4, 0xf8bd61);
+        box(rect(cx - 19, y + 4, 19, 13), 0xe6ae62);
+        box(rect(cx - 19, y + 9, 41, 26), 0xffd17d);
+        box(rect(cx - 16, y + 14, 36, 6), paper);
+        box(rect(cx - 19, y + 18, 41, 18), 0xf8bd61);
         const action = if (a == .rightDrag) "Choose..." else switch (lesson.mods) {
             .ctrl => "+ Copy",
             .alt, .both => "Shortcut",
@@ -563,16 +598,16 @@ fn example(r: g.Rect, c: u32) bool {
         for (0..2) |i| for (0..3) |j| {
             const cell = rect(mid - 92 + int(j) * 62, y + int(i) * 23, 58, 20);
             const marked = if (a.moves()) progress > int(i + j) * 25 and j < 2 else active and i == 0 and j == 0;
-            box(cell, 3, if (marked) c else 0x394764);
+            box(cell, if (marked) c else slate);
         };
         return true;
     }
     if (contains(targetName, "title bar") or contains(targetName, "maximize button") or contains(targetName, "window corner")) {
         for (0..2) |i| {
             const x = mid - 88 + int(i) * 90;
-            box(rect(x, y, 85, 46), 5, slate);
-            box(rect(x + 4, y + 4, 77, 6), 2, if (i == 0) c else muted);
-            if (i == 0 and active) box(rect(x + 4, y + 13, 77, if (contains(lesson.goal, "quarter")) 14 else 29), 3, c);
+            box(rect(x, y, 85, 46), slate);
+            box(rect(x + 4, y + 4, 77, 6), if (i == 0) c else muted);
+            if (i == 0 and active) box(rect(x + 4, y + 13, 77, if (contains(lesson.goal, "quarter")) 14 else 29), c);
         }
         return true;
     }
@@ -580,7 +615,7 @@ fn example(r: g.Rect, c: u32) bool {
         const range = contains(lesson.goal, "run of tabs");
         const close = contains(lesson.goal, "close");
         const split = contains(lesson.goal, "side by side");
-        box(rect(mid - 97, y + 5, 194, 38), 7, slate);
+        box(rect(mid - 97, y + 5, 194, 38), slate);
         for (0..3) |i| {
             if (close and active and i == 2) break;
             chip(mid - 93 + int(i) * 63, y + 8, 59, if (i == 0) "A" else if (i == 1) "B" else "C", i == 0 or (active and (range or i == 2)), c);
@@ -597,15 +632,13 @@ fn example(r: g.Rect, c: u32) bool {
 }
 fn stage() void {
     const a = card().action;
-    const c = if (solved) mint else accent();
+    const c: u32 = if (solved) success else blue;
     const from = target();
     const path = hidden() or (a.moves() and a != .shake);
-    box(pad, 16, 0x0b1321);
-    for (0..33) |i| for (0..9) |j| {
-        dot(392 + int(i) * 23, 310 + int(j) * 24, 1, 0x22324a);
-    };
-    label(401, 291, 335, if (solved) "PRACTICE PAD   /   MATCH" else "PRACTICE PAD", c);
-    label(937, 291, 205, if (held) "BUTTON DOWN" else if (auto) "MOVE WITHOUT PRESS" else "LOCAL INPUT ONLY", muted);
+    g.frame(pad, rule, 0xf6f9fc);
+    box(rect(409, 247, 780, 27), if (solved) 0xe0f2e6 else 0xe9eff5);
+    text(rect(418, 247, 220, 27), 14, .bold, c, .start, if (solved) "Gesture matched" else "Practice area");
+    label(680, 249, 500, if (held) "Button down" else if (auto) "Move without pressing" else if (solved) "Rate your recall below." else if (hidden()) "Start on A. Finish on B if the gesture requires a drag." else if (a == .shake) "Hold left and reverse direction three times." else if (a == .auto) "Release the wheel before moving to B." else if (path) "Hold the final press from A to B." else "Perform the gesture on the target.", muted);
     if (path) {
         for (0..10) |i| dot(709 + int(i) * 16, 456 + int(i) * 2, 2, if (hidden()) slate else c);
         tile(dest, if (hidden()) "If needed" else if (a == .auto) "Move here" else "Release here", if (hidden()) "B" else if (a == .auto) "B  /  MOVE" else "B  /  DROP", if (hidden()) muted else c);
@@ -618,7 +651,7 @@ fn stage() void {
             for (0..n) |i| {
                 const x = 979 + int(i) * 46;
                 dot(x, 404, 18, if (phase > 350 + int(i) * 300) c else slate);
-                text(rect(x - 19, 386, 38, 36), 16, .bold, dark, .center, fmt("{d}", .{i + 1}));
+                text(rect(x - 19, 386, 38, 36), 16, .bold, if (phase > 350 + int(i) * 300) paper else ink, .center, fmt("{d}", .{i + 1}));
             }
             label(959, 435, 180, switch (a) {
                 .hover => "REST STILL",
@@ -642,15 +675,100 @@ fn stage() void {
         const y = from.y + 91 + if (path) @divTrunc(t * 24, 1350) else @as(i32, 0);
         const pressed = phase >= 350 and (if (phase < hold) @mod(phase - 350, 300) < 150 else if (a.moves() and a != .auto) t < 1350 else t < 230);
         dot(x, y, if (pressed) 14 else 10, if (pressed) c else ink);
-        dot(x, y, 6, dark);
+        dot(x, y, 6, paper);
         dot(x, y, 3, c);
     }
+}
+fn shortcut(c: core.Card) []const u8 {
+    if (c.mods == .none) return c.action.label();
+    return fmt("{s} + {s}", .{ c.mods.label(), c.action.label() });
+}
+fn related(out: *[cards.len]usize) usize {
+    var n: usize = 0;
+    // Compare the same target first, then the same input in other contexts.
+    for (0..2) |passNo| for (cards, 0..) |other, i| {
+        if (i == index) continue;
+        const same = other.section == card().section and std.mem.eql(u8, other.target, card().target);
+        if (if (passNo == 0) same else !same and other.action == card().action and other.mods == card().mods) {
+            out[n] = i;
+            n += 1;
+        }
+    };
+    return @min(n, @as(usize, @intCast(@divTrunc(g.bottom - 615, rowHeight))));
+}
+fn comparisonRow(k: usize) g.Rect {
+    return rect(409, 588 + int(k) * rowHeight, 780, rowHeight);
+}
+fn relatedAt(p: Point) ?usize {
+    if (p.y < 588) return null;
+    var ids: [cards.len]usize = undefined;
+    for (ids[0..related(&ids)], 0..) |i, k| if (comparisonRow(k).has(p)) return i;
+    return null;
+}
+fn comparison() void {
+    var ids: [cards.len]usize = undefined;
+    const n = related(&ids);
+    text(rect(408, 548, 770, 20), 14, .bold, ink, .start, "Related gestures");
+    g.frame(rect(408, 568, 782, 21 + int(n) * rowHeight), rule, paper);
+    box(rect(409, 569, 780, 19), slate);
+    label(415, 567, 92, "Section", ink);
+    label(508, 567, 161, "Target", ink);
+    label(677, 567, 274, "Result", ink);
+    label(960, 567, 222, "Gesture", ink);
+    for (ids[0..n], 0..) |i, k| {
+        const r = comparisonRow(k);
+        const item = cards[i];
+        if (hot(r)) box(r, hoverFill);
+        label(415, r.y, 90, core.sections[item.section], muted);
+        label(508, r.y, 161, item.target, muted);
+        label(677, r.y, 274, item.goal, ink);
+        label(960, r.y, 222, shortcut(item), blue);
+    }
+    for ([_]i32{ 501, 670, 953 }) |x| line(x, 569, x, 588 + int(n) * rowHeight, 1, slate);
+    if (n == 0) label(415, 590, 700, "No other lessons use this target or input.", muted);
+}
+fn library() void {
+    const x = g.left + 8;
+    rows = @intCast(@divTrunc(g.bottom - 139, rowHeight));
+    list = rect(x, 108, 394 - x, int(rows) * rowHeight);
+    var ids: [cards.len]usize = undefined;
+    const n = collect(&ids);
+    first = @min(first, n -| rows);
+    g.frame(rect(x, 48, 331 - x, 27), rule, paper);
+    label(x + 7, 50, 319 - x, if (length == 0) "Type to filter lessons..." else filter[0..length], if (length == 0) muted else ink);
+    button(clearBtn, "Clear", false);
+    g.frame(rect(x, 82, 394 - x, g.bottom - 113), rule, paper);
+    box(rect(x + 1, 83, 392 - x, 25), 0xf1f3f5);
+    const wide = g.left <= -200;
+    const col = if (wide) @max(-8, 55 + @divTrunc(g.left + 200, 3)) else @max(175, 242 + @divTrunc(g.left, 2));
+    const goalX = x + 8;
+    label(goalX, 84, col - goalX - 4, "Lesson", ink);
+    const targetWidth = (if (wide) @as(i32, 190) else 370) - col - 10;
+    label(col + 7, 84, targetWidth, "Target", ink);
+    if (wide) label(197, 84, 180, "Gesture", ink);
+    for (0..@min(rows, n - first)) |k| {
+        const i = ids[first + k];
+        const r = rowRect(k);
+        const over = hot(r);
+        if (index == i or over) box(r, if (index == i) selected else hoverFill);
+        label(goalX, r.y, col - goalX - 2, cards[i].goal, ink);
+        label(col + 7, r.y, targetWidth, cards[i].target, muted);
+        if (wide) label(197, r.y, 171, shortcut(cards[i]), blue);
+        if (history[i].attempts > 0) dot(374, r.y + 11, 4, if (due(i)) warning else success);
+    }
+    line(col, 83, col, g.bottom - 32, 1, slate);
+    if (wide) line(190, 83, 190, g.bottom - 32, 1, slate);
+    if (n > rows) {
+        box(rect(382, list.y, 11, list.height), 0xf2f2f2);
+        box(thumb(n), if (scrolling or (mouse.x >= 382 and list.has(mouse))) muted else 0xbcbcbc);
+    }
+    if (n == 0) label(goalX, 111, 350, "No matches. Press Esc to clear the filter.", warning);
+    label(x, g.bottom - 25, list.width, fmt("{d}-{d} of {d} lessons     |     Scroll to browse", .{ if (n == 0) @as(usize, 0) else first + 1, @min(n, first + rows), n }), muted);
 }
 fn draw() void {
     pointer = false;
     phase = if (reduced) 3000 else int(@min(g.now() - started, 4100));
     const c = card();
-    const a = accent();
     var count: usize = 0;
     var learned: usize = 0;
     var dueCount: usize = 0;
@@ -661,95 +779,66 @@ fn draw() void {
             if (history[i].streak > 0) learned += 1;
         }
     }
-    box(rect(32, 31, 32, 42), 16, mint);
-    line(48, 30, 48, 49, 3, dark);
-    box(rect(44, 40, 8, 12), 4, dark);
-    text(rect(78, 26, 164, 50), 26, .bold, ink, .start, "Mouse Atlas");
+    box(rect(g.left, 37, 1200 - g.left, g.bottom - 65), paper);
+    line(g.left, 37, 1200, 37, 1, rule);
+    line(g.left, g.bottom - 28, 1200, g.bottom - 28, 1, rule);
+    line(401, 38, 401, g.bottom - 28, 1, rule);
     for (core.sections, 0..) |name, i| {
         const r = tab(i);
         const over = hot(r);
-        if (i == c.section or over) box(r, 12, if (over) slate else panel);
-        text(r, 17, .bold, if (i == c.section) accents[i] else muted, .center, name);
-        if (i == c.section) box(rect(r.x + 20, 77, r.width - 40, 3), 1, a);
-    }
-    button(examBtn, "Exam  /  10", if (mode == .exam) a else slate);
-    button(reviewBtn, fmt("Review  /  {d}", .{dueCount}), mint);
-    line(30, 99, 1170, 99, 1, slate);
-    box(rect(344, 121, 838, 653), 22, panel);
-    if (mode == .learn) {
-        label(32, 124, 185, "GESTURE LIBRARY", muted);
-        text(rect(205, 123, 109, 27), 15, .mono, a, .center, fmt("{d} / {d} learnt", .{ learned, count }));
-        meter(32, 154, 278, learned, count, a);
-        box(rect(28, 174, 286, 40), 10, slate);
-        text(rect(42, 174, 235, 40), 16, .normal, if (length == 0) muted else ink, .start, if (length == 0) "Type to filter lessons..." else filter[0..length]);
-        if (length != 0) text(clearBtn, 19, .bold, if (hot(clearBtn)) ink else muted, .center, "x");
-        var ids: [cards.len]usize = undefined;
-        const n = collect(&ids);
-        for (0..@min(rows, n -| first)) |k| {
-            const i = ids[first + k];
-            const r = rowRect(k);
-            const over = hot(r);
-            if (index == i or over) box(r, 10, if (index == i) slate else panel);
-            if (index == i) box(rect(28, r.y + 8, 4, 36), 2, a);
-            const color = if (index == i) a else ink;
-            text(rect(43, r.y + 3, 263, 25), 16, .bold, color, .start, cards[i].goal);
-            text(rect(43, r.y + 26, 236, 22), 14, .normal, muted, .start, cards[i].target);
-            if (history[i].attempts != 0) dot(293, r.y + 36, 4, if (due(i)) coral else mint);
+        g.frame(r, rule, if (i == c.section) paper else if (over) hoverFill else 0xe7e7e7);
+        if (i == c.section) {
+            box(rect(r.x + 1, 37, r.width - 2, 2), paper);
+            box(rect(r.x, 6, r.width, 2), blue);
         }
-        if (n > rows) box(rect(319, 226 + int(first * 495 / n), 3, int(rows * 495 / n)), 1, slate);
-        if (n == 0) label(42, 235, 265, "No match. Esc to clear.", coral);
-        label(32, 737, 286, fmt("{d}-{d} of {d}   /   Scroll to browse", .{ if (n == 0) @as(usize, 0) else first + 1, @min(n, first + rows), n }), muted);
-    } else {
-        label(40, 142, 253, if (mode == .exam) "BLIND EXAM" else "DUE TODAY  /  ALL APPS", a);
-        text(rect(40, 180, 266, 54), 40, .bold, ink, .start, fmt("{d} / {d}", .{ @min(pos + 1, total), total }));
-        meter(40, 248, 255, pos, total, a);
-        label(40, 276, 266, fmt("{d} clean recalls", .{score}), mint);
-        text(rect(40, 349, 252, 240), 18, .normal, muted, .wrap, "Recall the gesture from the goal and context. Start on A. For a drag, finish on B.\n\nA miss or reveal keeps this lesson due. Complete the move, then rate your recall.");
-        button(returnBtn, "Exit to library   /   Esc", slate);
-        if (!summary and !solved) button(skipBtn, "Skip  /  mark missed", slate);
+        text(r, 14, if (i == c.section) .bold else .normal, ink, .center, name);
     }
-    if (!saved) label(365, 774, 800, "Progress could not be saved to the Windows registry.", coral);
+    label(546, 7, 240, fmt("{s}: {d} of {d} learned", .{ core.sections[c.section], learned, count }), ink);
+    meter(786, 17, 124, learned, count, success);
+    button(examBtn, "Exam (10)", mode == .exam);
+    button(reviewBtn, fmt("Review ({d} due)", .{dueCount}), mode == .review);
+    if (mode == .learn) {
+        library();
+        comparison();
+    } else {
+        const x = g.left + 18;
+        text(rect(x, 48, 380 - x, 30), 18, .bold, ink, .start, if (mode == .exam) "Blind exam" else "Due today - all sections");
+        label(x, 85, 380 - x, fmt("Question {d} of {d}     |     {d} clean recalls", .{ @min(pos + 1, total), total, score }), ink);
+        meter(x, 115, 380 - x, pos, total, blue);
+        text(rect(x, 139, 380 - x, 143), 15, .normal, muted, .wrap, "Recall the gesture from its goal and target. Start on A. For a drag, finish on B.\n\nA miss, skip or reveal keeps the lesson due. Complete the move, then rate your recall.");
+        button(returnBtn, "Exit to library (Esc)", false);
+        if (!summary and !solved) button(skipBtn, "Skip and mark missed", false);
+    }
+    const h = history[index];
+    label(412, g.bottom - 25, 775, if (!saved) "Progress could not be saved to the Windows registry." else fmt("SM-2     |     Attempts: {d}     |     Streak: {d}     |     Ease: {d}%     |     Interval: {d}d     |     {s}", .{ h.attempts, h.streak, h.ease, h.interval, if (h.attempts == 0) @as([]const u8, "New lesson") else if (due(index)) "Due now" else "Scheduled" }), if (saved) muted else warning);
     if (summary) {
-        text(rect(380, 250, 770, 52), 34, .bold, mint, .center, if (total == 0) "All caught up" else "Session complete");
-        text(rect(380, 325, 770, 48), 25, .bold, ink, .center, if (total == 0) "No reviews are due right now." else fmt("{d} of {d} recalled without help", .{ score, total }));
-        text(rect(380, 395, 770, 42), 18, .normal, muted, .center, fmt("{d} due now across all sections. Review to retry missed gestures.", .{dueCount}));
-        button(againBtn, if (total == 0) "Explore the library" else if (mode == .exam) "Another exam" else "Check due lessons", mint);
+        text(rect(408, 165, 782, 42), 23, .bold, success, .center, if (total == 0) "All caught up" else "Session complete");
+        text(rect(408, 214, 782, 30), 17, .bold, ink, .center, if (total == 0) "No reviews are due right now." else fmt("{d} of {d} recalled without help", .{ score, total }));
+        text(rect(408, 254, 782, 30), 15, .normal, muted, .center, fmt("{d} due now across all sections. Review to retry missed gestures.", .{dueCount}));
+        button(againBtn, if (total == 0) "Explore the library" else if (mode == .exam) "Another exam" else "Check due lessons", true);
         return;
     }
-    label(376, 142, 550, fmt("{s}   /   {s}", .{ core.sections[c.section], c.target }), a);
-    const h = history[index];
-    label(946, 142, 205, if (h.attempts == 0) "SM-2   /   NEW" else fmt("SM-2   /   {d}d   x{d}", .{ h.due -| day, h.streak }), muted);
-    text(rect(374, 170, 785, 51), 35, .bold, ink, .start, c.goal);
-    if (hidden()) {
-        text(rect(376, 223, 776, 43), 20, .normal, muted, .start, "Which gesture would you use?");
-    } else {
-        var x: i32 = 376;
-        if (c.mods != .none) {
-            const wide: i32 = if (@intFromEnum(c.mods) == 3 or c.mods == .meta) 137 else 88;
-            box(rect(x, 227, wide, 36), 9, a);
-            text(rect(x, 227, wide, 36), 17, .bold, dark, .center, c.mods.label());
-            x += wide + 12;
-        }
-        text(rect(x, 221, 400, 46), 22, .bold, if (solved) mint else ink, .start, c.action.label());
-        label(822, 231, 336, if (solved) "INPUT MATCHED" else if (c.action == .auto) "RELEASE, THEN MOVE TO B" else if (c.action == .shake) "REVERSE LEFT AND RIGHT" else if (c.action.moves()) "HOLD ON THE FINAL PRESS" else "TRY IT ON THE TILE BELOW", muted);
-    }
+    text(rect(413, 45, 770, 34), 22, .bold, ink, .start, c.goal);
+    label(414, 85, 76, "Target:", muted);
+    text(rect(487, 83, 282, 27), 15, .normal, ink, .start, c.target);
+    label(771, 85, 74, "Gesture:", muted);
+    text(rect(844, 83, 340, 27), 16, .bold, blue, .start, if (hidden()) "Recall from memory" else shortcut(c));
+    line(410, 115, 1187, 115, 1, slate);
+    text(rect(414, 127, 764, 76), 16, .normal, ink, .wrap, if (hidden()) "Which gesture achieves this result? Match the button, modifiers and movement. Press F1 to reveal the answer." else c.tip);
+    text(rect(414, 213, 770, 25), 14, .bold, if (solved) success else if (message.len != 0) warning else muted, .start, if (solved) (if (missed or hint) "Matched after help. Due again today." else "Matched. How easy was that?") else if (message.len > 0) message else "Practice here without affecting other applications.");
     stage();
     if (solved) {
-        label(376, 550, 770, if (missed or hint) "MATCHED AFTER HELP   /   DUE AGAIN TODAY" else "NICE WORK   /   HOW EASY WAS THAT?", mint);
-        text(rect(376, 583, 770, 104), 18, .normal, ink, .wrap, c.tip);
         for ([_][]const u8{ "Again", "Hard", "Good", "Easy" }, 0..) |s, k| {
             var next = h;
             next.grade(if (missed or hint) 2 else grades[k], day);
-            button(rateBtn(k), if (next.interval == 0) fmt("{s}  /  today", .{s}) else fmt("{s}  /  {d}d", .{ s, next.due -| day }), if (k == 2) mint else slate);
+            button(rateBtn(k), if (next.interval == 0) fmt("{s} (today)", .{s}) else fmt("{s} ({d}d)", .{ s, next.due -| day }), k == 2);
         }
     } else {
-        label(376, 549, 770, if (message.len > 0) message else if (hidden()) "RECALL   /   F1 TO REVEAL" else "IN THE REAL APP", if (message.len > 0) coral else a);
-        text(rect(376, 583, 770, 104), 19, .normal, ink, .wrap, if (hidden()) "Use the highlighted practice tile. Match the correct button, modifier keys and movement. The pad simulates input without controlling your other apps." else c.tip);
-        button(demoBtn, if (hidden()) "Reveal   /   F1" else "Replay demo", a);
-        if (!hidden()) button(motionBtn, if (reduced) "Motion: off" else "Motion: on", slate);
+        button(demoBtn, if (hidden()) "Reveal (F1)" else "Replay demo (F1)", true);
+        if (!hidden()) button(motionBtn, if (reduced) "Motion: off" else "Motion: on", false);
         if (mode == .learn) {
-            button(prevBtn, "<  Prev", slate);
-            button(nextBtn, "Next  >", slate);
+            button(prevBtn, "< Previous", false);
+            button(nextBtn, "Next >", false);
         }
     }
 }
@@ -767,14 +856,16 @@ pub fn main() void {
     cls.hCursor = w.LoadCursorA(null, @ptrFromInt(32512));
     if (w.RegisterClassA(&cls) == 0) return;
     const dpi = int(w.GetDpiForSystem());
-    const ww = @min(w.GetSystemMetrics(0) - 40, w.MulDiv(1216, dpi, 96));
+    const ww = @min(w.GetSystemMetrics(0) - 40, w.MulDiv(1516, dpi, 96));
     const hh = @min(w.GetSystemMetrics(1) - 90, w.MulDiv(839, dpi, 96));
-    g.window = w.CreateWindowExA(0, "MouseAtlas", "Mouse Atlas  /  Gesture trainer", w.WS_OVERLAPPEDWINDOW, @divTrunc(w.GetSystemMetrics(0) - ww, 2), @divTrunc(w.GetSystemMetrics(1) - hh, 2), ww, hh, null, null, instance, null);
+    g.window = w.CreateWindowExA(0, "MouseAtlas", "Mouse Atlas - Gesture trainer", w.WS_OVERLAPPEDWINDOW, @divTrunc(w.GetSystemMetrics(0) - ww, 2), @divTrunc(w.GetSystemMetrics(1) - hh, 2), ww, hh, null, null, instance, null);
     if (g.window == null) return;
-    const on: i32 = 1;
-    _ = w.DwmSetWindowAttribute(g.window, 20, &on, 4);
-    const title = g.rgb(dark);
+    const square: i32 = 1; // DWMWCP_DONOTROUND
+    _ = w.DwmSetWindowAttribute(g.window, 33, &square, 4);
+    const title = g.rgb(0xf0f0f0);
     _ = w.DwmSetWindowAttribute(g.window, 35, &title, 4);
+    const caption = g.rgb(ink);
+    _ = w.DwmSetWindowAttribute(g.window, 36, &caption, 4);
     var enabled: w.BOOL = 1;
     _ = w.SystemParametersInfoA(w.SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0);
     reduced = enabled == 0;
