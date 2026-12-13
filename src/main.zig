@@ -533,6 +533,24 @@ fn mouseMap(x: i32, y: i32, a: Action, c: u32) void {
     }
     text(rect(x - 34, y + 76, 68, 36), 18, .bold, ink, .center, fmt("x{d}", .{a.count()}));
 }
+fn mouseChord(mouseX: i32, path: bool, modifiers: core.Mods, c: u32) void {
+    const chord = modifiers.label();
+    const keyCount: i32 = if (std.mem.indexOf(u8, chord, " + ") != null) 2 else 1;
+    const y: i32 = if (path) 290 else 281;
+    var x = mouseX + if (path) -57 - keyCount * 72 else @as(i32, 62);
+    var keys = std.mem.splitSequence(u8, chord, " + ");
+    if (!path) {
+        text(rect(x, y, 20, 33), 18, .bold, c, .center, "+");
+        x += 24;
+    }
+    while (keys.next()) |key| : (x += 72) {
+        g.frame(rect(x, y, 52, 35), c, c);
+        g.frame(rect(x + 2, y + 1, 48, 29), c, slate);
+        text(rect(x + 2, y + 1, 48, 28), 15, .bold, ink, .center, key);
+        if (path or keys.peek() != null)
+            text(rect(x + 52, y, 20, 33), 18, .bold, c, .center, "+");
+    }
+}
 fn tile(r: g.Rect, name: []const u8, tag: []const u8, color: u32) void {
     const over = r.has(mouse);
     g.frame(r, color, if (over) selected else paper);
@@ -655,7 +673,10 @@ fn stage() void {
     }
     tile(from, card().target, if (path or a == .shake) "A   /   START" else "TARGET", c);
     if (!hidden()) {
-        mouseMap(if (path) 783 else 507, if (path) 291 else 321, a, c);
+        const mouseX: i32 = if (path) 783 else 507;
+        const mouseY: i32 = if (path) 291 else if (card().mods != .none) 281 else 321;
+        mouseMap(mouseX, mouseY, a, c);
+        if (card().mods != .none) mouseChord(mouseX, path, card().mods, c);
         if (!path) {
             const n = a.count();
             for (0..n) |i| {
