@@ -8,7 +8,9 @@ Run the appropriate `.exe` directly. Most Intel and AMD PCs use x64. No installe
 
 ![Mouse Atlas showing Terminal rectangle selection, with just the worker names highlighted](preview.png)
 
-## Start with five guided lessons
+## Guided practice for all 209 lessons
+
+Each lesson opens with a goal, the controls to use and a working example. Try these five first.
 
 1. **Windows → Choose what happens on drop.** Right-drag Report.txt from Documents to Archive. Release, then choose Copy, Move, Create shortcut or Cancel.
 2. **Windows → Force a copy.** Hold Ctrl and left-drag the file between folders on the same drive. Release the mouse first. Find the file in both folders.
@@ -16,7 +18,7 @@ Run the appropriate `.exe` directly. Most Intel and AMD PCs use x64. No installe
 4. **Firefox → Select by whole words.** Double-click “the” and hold the second press. Drag through “train” to select “the morning train”. Try it in reverse.
 5. **Terminal → Select a rectangular block.** Hold Alt and drag diagonally across all three worker names. Compare the selection with an ordinary drag.
 
-These five lessons open in guided practice. Watch the key and mouse button respond as you work, or press F1 for a demo. With motion off, F1 shows the result. Practice freely, follow the suggested lesson, or choose **Try from memory** to hide the instructions. Only rated recall changes your review schedule. Click **Review details** in the status bar to inspect your intervals.
+Watch the key and mouse button respond as you work, or press F1 for a demo. With motion off, F1 shows the result. Practice freely, follow the suggested route through all 209 lessons, or choose **Try from memory** to hide the instructions. Only rated recall changes your review schedule. Click **Review details** in the status bar to inspect your intervals.
 
 The project was inspired by [Hidden vocabulary of the mouse](https://pluralist.net/t/hidden-vocabulary-of-the-mouse-2026-11-30/366). The goal is comprehensive, practical mastery: a fast, compact, native trainer with rich visual examples, hands-on exams and long-term review. Prefer teaching a useful effect clearly over making the program smaller at the expense of understanding.
 
@@ -30,12 +32,12 @@ The project was inspired by [Hidden vocabulary of the mouse](https://pluralist.n
 | Firefox | 45 | Navigation, tab management, Split View, link text, table cells, autoscroll and bookmarks |
 | M720 | 16 | Ratchet and free-spin, wheel press and tilt, thumb buttons, custom gesture mappings and timing |
 
-- **Learn:** select a lesson or type to filter. Outside the five guided lessons, try the gesture from memory on the practice pad, or select **Show answer** (`F1`) to reveal the keycaps, highlighted mouse controls and animated demo. After revealing, practice the gesture or choose **Again (today)** to move on and keep it due.
-- **Exam:** ten randomly selected tasks from the current section, with the input instructions hidden. Interact directly with the sample files or text in the five scenes. On a lettered pad, start on A and finish drags on B. For shake, keep holding and reverse sideways three times. For autoscroll, click and release the wheel before moving to B. `F1` reveals the answer. **Skip** records a miss if the hardware is unavailable.
+- **Learn** by selecting a lesson or typing to filter. Use the highlighted control in the example. Try adjusting an Explorer column, selecting a Lisp expression in Emacs, resizing a Terminal pane or opening two Firefox tabs side by side. Watch the result, then choose **Practice again** or **Try from memory**.
+- **Exam** gives you ten random tasks from the current section with instructions hidden. Use the same examples to recall each gesture. For shake, keep holding and reverse sideways three times. For autoscroll, click and release the wheel before moving below the anchor. Press `F1` to reveal the answer. **Skip** records a miss if the hardware is unavailable.
 - **Rate:** after a match, pick Again, Hard, Good (`Enter`) or Easy. The buttons preview the next due date in days. A miss or revealed answer keeps the rated lesson due today. The exam score counts unaided successes rated Hard or better.
 - **Review:** a shuffled session of all due lessons across all tabs. Repeat Review for remaining misses. Green dots mark scheduled lessons, orange dots mark due lessons. `Esc` exits a session or clears the filter.
 
-**What gets checked?** The app recognizes Windows input in its own practice pad: buttons, modifiers, click cadence, motion, destination, horizontal and vertical wheel events, hover, shake and navigation commands. The pad models the gesture; it does not manipulate your files, shell, browser, clipboard or other applications. For multi-step tasks, the tip explains the setup and follow-through in the real app. Practice there too. The lesson count includes different uses of the same movement. Versions, settings, extensions, major modes and custom bindings make an exhaustive list impossible.
+**What gets checked?** The app checks where you start, mouse buttons, modifiers, click cadence, motion, destination, horizontal and vertical wheel events, hover, shake and navigation commands. The examples simulate the results without changing your files, shell, browser, clipboard or other applications. For multi-step tasks, the tip explains the setup and follow-through in the real app. Practice there too. The lesson count includes different uses of the same movement. Versions, settings, extensions, major modes and custom bindings make an exhaustive list impossible.
 
 **M720:** press the wheel itself for middle click. The switch behind it changes mechanical wheel mode. Easy-Switch changes the connected device. These switches are not ordinary application inputs. For optional thumb-rest drills, configure the suggested assignments in Logi Options+ for the trainer. Mouse Atlas sees the resulting Windows event, not the physical sweep, the wheel's mechanical state or a device switch. A standard mouse works for most of the curriculum.
 
@@ -69,7 +71,7 @@ The default Zig build targets Windows x64. On Linux, `make run` uses Wine; set `
 
 ## Contributing and releases
 
-Lessons live in `src/lessons.txt`: `target|goal|modifiers|action|tip` under a numbered section. Keys derive from section and goal, so reordering lessons or editing tips preserves progress. Add new recognition behavior and host tests in `src/core.zig`. The app and native drawing live in `src/main.zig` and `src/win.zig`. See [AGENTS.md](AGENTS.md) for public-repository safeguards.
+Lessons live in `src/lessons.txt`: `target|goal|modifiers|action|tip` under a numbered section. Keys derive from section and goal, so reordering lessons or editing tips preserves progress. Add new recognition behavior and host tests in `src/core.zig`. The introductory scenes live in `src/practice.zig`. For the rest, define the goal, target bounds and outcome in `src/examples.zig` and draw the interaction in `src/workshop.zig`. The demo and input checks share the same targets. A missing or ambiguous example fails the build. The main app and native drawing helpers live in `src/main.zig` and `src/win.zig`. See [AGENTS.md](AGENTS.md) for public-repository safeguards.
 
 For a release, update `atlas.rc`, run tests and both release builds above, check the practice, exam and review flows, and inspect the distribution files. Commit and push the reviewed source. Publish a GitHub Release tagged at that commit with `MouseAtlas-x64.exe`, `MouseAtlas-arm64.exe`, and `SHA256SUMS.txt`. GitHub provides the corresponding source archive. Do not package local caches, progress, logs or debugging files.
 

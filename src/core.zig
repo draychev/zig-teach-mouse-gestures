@@ -53,6 +53,14 @@ pub const Action = enum {
             else => false,
         };
     }
+    pub fn button(a: Action) Action {
+        return switch (a) {
+            .rightDrag, .twiceRight => .right,
+            .middleDrag, .auto => .middle,
+            .words, .lines, .double, .triple, .drag, .shake => .click,
+            else => a,
+        };
+    }
     pub fn count(a: Action) u8 {
         return switch (a) {
             .double, .words, .twiceRight => 2,
@@ -192,16 +200,21 @@ pub const Lesson = enum {
         for (std.enums.values(Lesson)) |lesson| if (i == lesson.index()) return lesson;
         return null;
     }
-    pub fn next(lesson: Lesson) Lesson {
-        return switch (lesson) {
-            .choose => .copy,
-            .copy => .move,
-            .move => .words,
-            .words => .column,
-            .column => .choose,
-        };
-    }
 };
+
+// Start with the five introductory lessons, then follow the library in order.
+pub fn suggestedAfter(i: usize) usize {
+    const intro = std.enums.values(Lesson);
+    if (Lesson.at(i)) |lesson| {
+        const next = @intFromEnum(lesson) + 1;
+        if (next < intro.len) return intro[next].index();
+    }
+    var next = if (Lesson.at(i) == null) i + 1 else 0;
+    while (next < cards.len) : (next += 1) {
+        if (Lesson.at(next) == null) return next;
+    }
+    return intro[0].index();
+}
 
 pub const Drop = enum {
     copy,
@@ -265,13 +278,7 @@ pub const Stroke = struct {
         }
     }
     pub fn matches(s: Stroke, a: Action) bool {
-        const b: Action = switch (a) {
-            .rightDrag, .twiceRight => .right,
-            .middleDrag, .auto => .middle,
-            .words, .lines, .double, .triple, .drag, .shake => .click,
-            else => a,
-        };
-        return s.button == b and s.clicks == a.count() and s.moved == (a.moves() and a != .auto) and (a != .shake or s.turns >= 3);
+        return s.button == a.button() and s.clicks == a.count() and s.moved == (a.moves() and a != .auto) and (a != .shake or s.turns >= 3);
     }
 };
 test "classic intervals, failure and ease floor" {
@@ -291,17 +298,21 @@ test "classic intervals, failure and ease floor" {
     r.grade(4, 123);
     try std.testing.expectEqual(1, r.interval);
 }
-test "guided route matches the curriculum and visits all five scenes" {
-    var current: Lesson = .choose;
+test "guided route starts with the five introductory lessons and visits each lesson once" {
+    var i = Lesson.choose.index();
     var seen = [_]bool{false} ** cards.len;
-    for ([_]Action{ .rightDrag, .drag, .drag, .words, .drag }, [_]Mods{ .none, .ctrl, .shift, .none, .alt }) |action, keys| {
-        const i = current.index();
-        try std.testing.expect(!seen[i] and Lesson.at(i) == current);
-        try std.testing.expect(cards[i].action == action and cards[i].mods == keys);
+    const actions = [_]Action{ .rightDrag, .drag, .drag, .words, .drag };
+    const keys = [_]Mods{ .none, .ctrl, .shift, .none, .alt };
+    for (0..cards.len) |step| {
+        try std.testing.expect(!seen[i]);
+        if (step < actions.len) {
+            try std.testing.expect(Lesson.at(i) == std.enums.values(Lesson)[step]);
+            try std.testing.expect(cards[i].action == actions[step] and cards[i].mods == keys[step]);
+        }
         seen[i] = true;
-        current = current.next();
+        i = suggestedAfter(i);
     }
-    try std.testing.expect(current == .choose);
+    try std.testing.expectEqual(Lesson.choose.index(), i);
 }
 test "drop preview follows held keys and drive boundaries" {
     try std.testing.expect(Drop.preview(.click, 1, false) == .copy);
@@ -326,6 +337,33 @@ test "unique curriculum keys and coverage" {
         try std.testing.expect(c.tip.len > 0 and c.goal.len <= 40 and c.target.len <= 30);
     }
     for (counts) |n| try std.testing.expect(n >= 8);
+}
+test "every lesson has a reachable practice control and a valid replay path" {
+    const examples = @import("examples.zig");
+    const scene = rect(419, 216, 760, 234);
+    var count: usize = 0;
+    for (cards, 0..) |card, i| {
+        const example = examples.get(i) orelse {
+            try std.testing.expect(Lesson.at(i) != null);
+            continue;
+        };
+        count += 1;
+        try std.testing.expect(example.subject.len > 0 and example.outcome.len > 0);
+        try std.testing.expectEqual(card.action.moves() and card.action != .shake, example.finish != null);
+        const start = examples.center(example.start);
+        for ([_]?Rect{ example.start, example.finish }) |maybe| {
+            const area = maybe orelse continue;
+            try std.testing.expect(scene.has(.{ .x = area.x, .y = area.y }));
+            try std.testing.expect(scene.has(.{ .x = area.x + area.width - 1, .y = area.y + area.height - 1 }));
+            try std.testing.expect(area.has(examples.center(area)));
+        }
+        if (example.finish) |dest| {
+            try std.testing.expect(examples.center(dest).far(start, 6));
+            try std.testing.expect(example.accepts(examples.center(dest)));
+            try std.testing.expect(!example.accepts(start));
+        }
+    }
+    try std.testing.expectEqual(cards.len - std.enums.values(Lesson).len, count);
 }
 test "hold on final click, timeout and shake" {
     var s = Stroke{};

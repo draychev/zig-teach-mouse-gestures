@@ -94,7 +94,7 @@ Buffer lines|Sweep in whole lines|none|lines|Keep the third press down. Move ver
 Buffer text|Set point|none|click|Mouse-1 moves point and selects the Emacs window under the pointer.
 Buffer text|Activate the region|none|drag|Mouse-1 sets mark at the start and point at release. Kill-ring copying depends on mouse-drag-copy-region.
 Buffer text|Select a rectangular region|meta|drag|C-M-mouse-1 means Ctrl and Meta, typically Alt on Windows. Pull diagonally across columns.
-Buffer edge|Scroll while marking|none|drag|In Emacs carry the drag past the top or bottom. Distance outside controls speed. Here finish on B.
+Buffer edge|Scroll while marking|none|drag|In Emacs carry the drag past the top or bottom. Distance outside controls speed. Here finish below the last line.
 Buffer text|Adjust an active region|none|right|With context-menu-mode off, mouse-3 moves the nearer end and saves the adjusted region.
 Buffer text|Mark from point|none|right|With no active region and classic mouse-3, set mark at point and point at the click.
 Region endpoint|Kill the selected text|none|twiceRight|Classic mouse-save-then-kill: click twice in the same place. The second click removes the region.
@@ -120,7 +120,7 @@ Image buffer|Zoom an image|ctrl|up|In Image mode, put the pointer over the image
 Help reference|Follow a cross-reference|none|middle|Use mouse-2 on a linked Help reference. In ordinary text the same button can yank.
 Dired file name|Visit from Dired|none|middle|Mouse-2 on a file name opens it in another window with the standard Dired binding.
 #2 Terminal
-Output columns|Select a rectangular block|alt|drag|Pick only the worker names across two rows. Hold Alt and pull diagonally to exclude the status column.
+Output columns|Select a rectangular block|alt|drag|Pick only the worker names across three rows. Hold Alt and pull diagonally to exclude the status column.
 Console output|Select a continuous stream|none|drag|Start inside a row. Crossing to the next line includes the end of the first one.
 Hostname|Select one token|none|double|Windows Terminal uses wordDelimiters to decide if punctuation breaks a path or hostname.
 Console output|Grow by whole words|none|words|Keep the second press down. Sweep across the tokens and release at the final word.
