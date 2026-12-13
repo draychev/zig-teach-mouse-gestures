@@ -48,9 +48,9 @@ const hoverFill = 0xe4f3ff;
 const selected = 0xcce8ff;
 const success = 0x087338;
 const warning = 0xa73510;
-const pad = rect(408, 246, 782, 258);
-const source = rect(426, 357, 272, 105);
-const dest = rect(872, 390, 224, 100);
+const pad = rect(408, 210, 782, 294);
+const source = rect(426, 333, 272, 105);
+const dest = rect(872, 366, 224, 100);
 const rowHeight = 22;
 var list = rect(8, 108, 386, 660);
 var rows: usize = 30;
@@ -200,7 +200,7 @@ fn mods() u8 {
     return m;
 }
 fn target() g.Rect {
-    return if (hidden() or card().action.moves()) source else rect(613, 353, 300, 112);
+    return if (hidden() or card().action.moves()) source else rect(613, 329, 300, 112);
 }
 fn begin(b: Action) void {
     if (held or solved or summary or !pad.has(mouse)) return;
@@ -636,24 +636,34 @@ fn stage() void {
     const from = target();
     const path = hidden() or (a.moves() and a != .shake);
     g.frame(pad, rule, 0xf6f9fc);
-    box(rect(409, 247, 780, 27), if (solved) 0xe0f2e6 else 0xe9eff5);
-    text(rect(418, 247, 220, 27), 14, .bold, c, .start, if (solved) "Gesture matched" else "Practice area");
-    label(680, 249, 500, if (held) "Button down" else if (auto) "Move without pressing" else if (solved) "Rate your recall below." else if (hidden()) "Start on A. Finish on B if the gesture requires a drag." else if (a == .shake) "Hold left and reverse direction three times." else if (a == .auto) "Release the wheel before moving to B." else if (path) "Hold the final press from A to B." else "Perform the gesture on the target.", muted);
+    box(rect(409, 211, 780, 31), if (solved) 0xe0f2e6 else 0xe9eff5);
+    text(rect(418, 211, 95, 31), 14, .bold, c, .start, "Practice");
+    const feedback = if (solved)
+        (if (missed or hint) "Matched after help. Due again today." else "Matched. Rate your recall below.")
+    else if (held)
+        "Button down"
+    else if (message.len != 0)
+        message
+    else if (hidden())
+        "Start on A. Finish on B if the gesture requires a drag."
+    else
+        "Try it here without affecting other applications.";
+    label(513, 215, 661, feedback, if (solved) success else if (message.len != 0 and !held and !auto) warning else muted);
     if (path) {
-        for (0..10) |i| dot(709 + int(i) * 16, 456 + int(i) * 2, 2, if (hidden()) slate else c);
+        for (0..10) |i| dot(709 + int(i) * 16, source.y + 99 + int(i) * 2, 2, if (hidden()) slate else c);
         tile(dest, if (hidden()) "If needed" else if (a == .auto) "Move here" else "Release here", if (hidden()) "B" else if (a == .auto) "B  /  MOVE" else "B  /  DROP", if (hidden()) muted else c);
     }
     tile(from, card().target, if (path or a == .shake) "A   /   START" else "TARGET", c);
     if (!hidden()) {
-        mouseMap(if (path) 783 else 507, if (path) 315 else 345, a, c);
+        mouseMap(if (path) 783 else 507, if (path) 291 else 321, a, c);
         if (!path) {
             const n = a.count();
             for (0..n) |i| {
                 const x = 979 + int(i) * 46;
-                dot(x, 404, 18, if (phase > 350 + int(i) * 300) c else slate);
-                text(rect(x - 19, 386, 38, 36), 16, .bold, if (phase > 350 + int(i) * 300) paper else ink, .center, fmt("{d}", .{i + 1}));
+                dot(x, 380, 18, if (phase > 350 + int(i) * 300) c else slate);
+                text(rect(x - 19, 362, 38, 36), 16, .bold, if (phase > 350 + int(i) * 300) paper else ink, .center, fmt("{d}", .{i + 1}));
             }
-            label(959, 435, 180, switch (a) {
+            label(959, 411, 180, switch (a) {
                 .hover => "REST STILL",
                 .shake => "SHAKE < >",
                 .up, .down => "ROLL",
@@ -682,6 +692,59 @@ fn stage() void {
 fn shortcut(c: core.Card) []const u8 {
     if (c.mods == .none) return c.action.label();
     return fmt("{s} + {s}", .{ c.mods.label(), c.action.label() });
+}
+fn instruction(a: Action) []const u8 {
+    return switch (a) {
+        .click => "Left-click the target.",
+        .double => "Double-click the target.",
+        .triple => "Triple-click the target.",
+        .drag => "Hold the left button on A, drag to B, then release.",
+        .words => "Double-click A. Hold the second press, drag to B, then release.",
+        .lines => "Triple-click A. Hold the third press, drag to B, then release.",
+        .right => "Right-click the target.",
+        .twiceRight => "Right-click the target twice.",
+        .rightDrag => "Hold the right button on A, drag to B, then release.",
+        .middle => "Press and release the wheel on the target.",
+        .middleDrag => "Hold the wheel down on A, drag to B, then release.",
+        .back => "Press the Back thumb button over the target.",
+        .forward => "Press the Forward thumb button over the target.",
+        .up => "Roll the wheel up over the target.",
+        .down => "Roll the wheel down over the target.",
+        .leftTilt => "Tilt the wheel left over the target.",
+        .rightTilt => "Tilt the wheel right over the target.",
+        .hover => "Rest the pointer over the target for one second.",
+        .shake => "Hold the left button on A and reverse direction sideways three times.",
+        .auto => "Click and release the wheel on A, then move to B.",
+    };
+}
+fn lessonGuide(c: core.Card) void {
+    text(rect(418, 45, 760, 34), 22, .bold, ink, .start, c.goal);
+    label(418, 79, 760, fmt("Target  /  {s}", .{c.target}), muted);
+    g.frame(rect(408, 109, 782, 94), slate, 0xf6f9fc);
+    if (hidden()) {
+        text(rect(418, 115, 760, 32), 16, .bold, ink, .start, "Recall the gesture that achieves this result.");
+        label(418, 151, 760, "Press F1 to reveal the keys and mouse action.", muted);
+        return;
+    }
+
+    label(418, 115, 82, "Keyboard", muted);
+    if (c.mods == .none) {
+        label(504, 115, 360, "No keys needed", ink);
+    } else {
+        label(504, 115, 37, "Hold", ink);
+        var keys = std.mem.splitSequence(u8, c.mods.label(), " + ");
+        var x: i32 = 542;
+        while (keys.next()) |key| : (x += 70) {
+            const keycap = rect(x, 113, 49, 26);
+            g.frame(keycap, blue, paper);
+            text(keycap, 14, .bold, blue, .center, key);
+            if (keys.peek() != null) text(rect(x + 49, 113, 21, 26), 14, .bold, ink, .center, "+");
+        }
+        label(x - 10, 115, 360, "through the mouse action", ink);
+    }
+    label(418, 142, 82, "Mouse", muted);
+    text(rect(504, 140, 674, 27), 16, .bold, blue, .start, instruction(c.action));
+    text(rect(418, 168, 760, 34), 14, .normal, muted, .wrap, c.tip);
 }
 fn related(out: *[cards.len]usize) usize {
     var n: usize = 0;
@@ -818,14 +881,7 @@ fn draw() void {
         button(againBtn, if (total == 0) "Explore the library" else if (mode == .exam) "Another exam" else "Check due lessons", true);
         return;
     }
-    text(rect(413, 45, 770, 34), 22, .bold, ink, .start, c.goal);
-    label(414, 85, 76, "Target:", muted);
-    text(rect(487, 83, 282, 27), 15, .normal, ink, .start, c.target);
-    label(771, 85, 74, "Gesture:", muted);
-    text(rect(844, 83, 340, 27), 16, .bold, blue, .start, if (hidden()) "Recall from memory" else shortcut(c));
-    line(410, 115, 1187, 115, 1, slate);
-    text(rect(414, 127, 764, 76), 16, .normal, ink, .wrap, if (hidden()) "Which gesture achieves this result? Match the button, modifiers and movement. Press F1 to reveal the answer." else c.tip);
-    text(rect(414, 213, 770, 25), 14, .bold, if (solved) success else if (message.len != 0) warning else muted, .start, if (solved) (if (missed or hint) "Matched after help. Due again today." else "Matched. How easy was that?") else if (message.len > 0) message else "Practice here without affecting other applications.");
+    lessonGuide(c);
     stage();
     if (solved) {
         for ([_][]const u8{ "Again", "Hard", "Good", "Easy" }, 0..) |s, k| {
