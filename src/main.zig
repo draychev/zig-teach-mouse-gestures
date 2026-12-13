@@ -2,6 +2,7 @@ const std = @import("std");
 const g = @import("win.zig");
 const w = g.w;
 const core = @import("core.zig");
+const practice = @import("practice.zig");
 const rect = g.rect;
 const box = g.box;
 const text = g.text;
@@ -38,6 +39,12 @@ var started: u64 = 0;
 var phase: i32 = 0;
 var pointer = false;
 var reduced = false;
+var recall = false;
+var demo = false;
+var menu = false;
+var result: ?core.Drop = null;
+var endpoint = Point{ .x = 0, .y = 0 };
+var details = false;
 const ink = 0x171717;
 const muted = 0x505963;
 const slate = 0xe5e9ee;
@@ -77,7 +84,10 @@ fn card() core.Card {
     return cards[index];
 }
 fn hidden() bool {
-    return !hint and !solved;
+    return !guided() and !hint and !solved;
+}
+fn guided() bool {
+    return mode == .learn and !recall and core.Lesson.at(index) != null;
 }
 fn refresh() void {
     _ = w.InvalidateRect(g.window, null, 0);
@@ -87,8 +97,9 @@ fn release() void {
     if (w.GetCapture() == g.window) _ = w.ReleaseCapture();
 }
 fn showAnswer() void {
-    if (summary or solved or held) return;
-    hint = true;
+    if (summary or solved or held or menu) return;
+    hint = !guided();
+    demo = core.Lesson.at(index) != null and (!reduced or !demo);
     wait = 0;
     auto = false;
     stroke = .{};
@@ -99,6 +110,10 @@ fn showAnswer() void {
 fn reset(i: usize) void {
     release();
     index = i;
+    recall = false;
+    demo = false;
+    menu = false;
+    result = null;
     started = g.now();
     wait = 0;
     hover = 0;
@@ -171,7 +186,7 @@ fn session(m: Mode) void {
     reset(if (summary) index else queue[0]);
 }
 fn grade(q: u32) void {
-    if (summary or (!solved and (!hint or q != 1))) return;
+    if (guided() or summary or (!solved and (!hint or q != 1))) return;
     day = g.today();
     history[index].id = card().id;
     history[index].grade(if (missed or hint) @min(q, 2) else q, day);
@@ -190,12 +205,14 @@ fn grade(q: u32) void {
 fn fail(reason: []const u8) void {
     message = if (hidden()) "That did not match. Try again or show the answer." else reason;
     missed = true;
+    demo = false;
     auto = false;
     wait = 0;
     stroke = .{};
     refresh();
 }
 fn pass() void {
+    endpoint = mouse;
     wait = 0;
     auto = false;
     solved = true;
@@ -210,12 +227,15 @@ fn mods() u8 {
     return m;
 }
 fn target() g.Rect {
+    if (core.Lesson.at(index)) |lesson| return practice.startArea(lesson);
     return if (hidden() or card().action.moves()) source else rect(613, 329, 300, 112);
 }
 fn begin(b: Action) void {
-    if (held or solved or summary or !pad.has(mouse)) return;
+    if (held or solved or summary or menu or !pad.has(mouse)) return;
+    demo = false;
+    message = "";
     if (!target().has(mouse)) {
-        message = "Start inside the highlighted tile.";
+        message = if (core.Lesson.at(index)) |lesson| practice.startTip(lesson) else "Start inside the highlighted tile.";
         refresh();
         return;
     }
@@ -232,6 +252,39 @@ fn finish(b: Action) void {
     stroke.move(mouse);
     release();
     const c = card();
+    if (core.Lesson.at(index)) |lesson| {
+        if (stroke.button != (if (lesson == .choose) Action.right else Action.click))
+            return fail(if (lesson == .choose) "Use the right mouse button to open the menu on drop." else "Try again with the left mouse button.");
+        if (stroke.mods != @intFromEnum(c.mods) or mods() != @intFromEnum(c.mods)) {
+            return fail(switch (lesson) {
+                .copy => "Hold Ctrl before pressing the left button. Release the mouse first, then Ctrl.",
+                .move => "Hold Shift before pressing the left button. Release the mouse first, then Shift.",
+                .column => "Hold Alt from the start of the selection until you release the mouse.",
+                else => "Release the keyboard keys and try again.",
+            });
+        }
+        if (lesson == .words and stroke.clicks == 1 and !stroke.moved) {
+            wait = g.now() + w.GetDoubleClickTime();
+            message = "";
+            return;
+        }
+        if (!stroke.matches(c.action)) return fail(if (lesson == .words)
+            "Click twice on the same word. Keep the second press down while dragging."
+        else
+            "Keep the button down while moving, then release at the destination.");
+        if (practice.checkEnd(lesson, stroke.start, mouse)) |reason| return fail(reason);
+        switch (lesson) {
+            .choose => {
+                menu = true;
+                refresh();
+                return;
+            },
+            .copy => result = .copy,
+            .move => result = .move,
+            else => {},
+        }
+        return pass();
+    }
     if (stroke.mods != @intFromEnum(c.mods) or mods() != stroke.mods) return fail("Check the modifier keys. Hold them through release.");
     if (!stroke.moved and stroke.clicks < c.action.count()) {
         wait = g.now() + w.GetDoubleClickTime();
@@ -252,7 +305,7 @@ fn wheel(horizontal: bool, positive: bool) void {
         refresh();
         return;
     }
-    if (!target().has(mouse) or held or summary or solved) return;
+    if (!target().has(mouse) or held or summary or solved or menu) return;
     const a: Action = if (horizontal) (if (positive) .rightTilt else .leftTilt) else if (positive) .up else .down;
     if (a == card().action and mods() == @intFromEnum(card().mods)) pass() else fail("Check wheel direction and modifier keys.");
 }
@@ -287,16 +340,23 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
         },
         w.WM_TIMER => {
             const t = g.now();
-            if (wait != 0 and t > wait) fail("Too few clicks. Try again at the same spot.");
+            if (wait != 0 and t > wait) fail(if (card().action == .words) "Press again sooner on the same word and hold the second press." else "Too few clicks. Try again at the same spot.");
+            if (demo and !reduced and t - started >= 3600) {
+                demo = false;
+                refresh();
+            }
             if (hover != 0 and t - hover >= 1000 and !solved and !held and mods() == 0) pass();
-            if (!reduced and !summary and !solved and !hidden() and !held and t - started < 4200) refresh();
+            if (!reduced and !summary and !solved and !hidden() and !held and (demo or core.Lesson.at(index) == null) and t - started < 4200) refresh();
         },
         w.WM_KILLFOCUS, w.WM_CANCELMODE => {
             release();
+            demo = false;
+            menu = false;
             hover = 0;
             auto = false;
             wait = 0;
-            stroke = .{};
+            if (!solved) stroke = .{};
+            refresh();
         },
         w.WM_CAPTURECHANGED => {
             held = false;
@@ -327,7 +387,7 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
             const command = (@as(usize, @bitCast(lp)) >> 16) & 0xfff;
             if (command != w.APPCOMMAND_BROWSER_BACKWARD and command != w.APPCOMMAND_BROWSER_FORWARD)
                 return w.DefWindowProcA(hwnd, msg, wp, lp);
-            if (!held and !summary and !solved and target().has(mouse)) {
+            if (!held and !summary and !solved and !menu and target().has(mouse)) {
                 const action: Action = if (command == w.APPCOMMAND_BROWSER_BACKWARD) .back else .forward;
                 if (card().action == action and mods() == 0) pass() else fail("Check the navigation button and modifiers.");
             }
@@ -351,10 +411,28 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
         w.WM_SYSCOMMAND => if ((wp & 0xfff0) != w.SC_KEYMENU) return w.DefWindowProcA(hwnd, msg, wp, lp),
         w.WM_SETCURSOR => {
             if ((lp & 0xffff) != w.HTCLIENT) return w.DefWindowProcA(hwnd, msg, wp, lp);
-            _ = w.SetCursor(w.LoadCursorA(null, @ptrFromInt(if (pointer) @as(usize, 32649) else 32512)));
+            const scene = core.Lesson.at(index);
+            const overText = (scene == .words or scene == .column) and !summary and !solved and target().has(mouse);
+            const cursor: usize = if (overText) 32513 else if (pointer) 32649 else 32512;
+            _ = w.SetCursor(w.LoadCursorA(null, @ptrFromInt(cursor)));
             return 1;
         },
+        w.WM_KEYUP, w.WM_SYSKEYDOWN, w.WM_SYSKEYUP => {
+            if (wp == w.VK_CONTROL or wp == w.VK_SHIFT or wp == w.VK_MENU) {
+                demo = false;
+                refresh();
+            }
+            return w.DefWindowProcA(hwnd, msg, wp, lp);
+        },
         w.WM_KEYDOWN => {
+            if (wp == w.VK_CONTROL or wp == w.VK_SHIFT) {
+                demo = false;
+                refresh();
+            }
+            if (menu and wp == w.VK_ESCAPE) {
+                chooseDrop(.cancel);
+                return 0;
+            }
             if (wp == w.VK_ESCAPE) {
                 length = 0;
                 first = 0;
@@ -362,7 +440,9 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
             }
             if ((wp == w.VK_RIGHT or wp == w.VK_DOWN) and mode == .learn) step(false);
             if ((wp == w.VK_LEFT or wp == w.VK_UP) and mode == .learn) step(true);
-            if (wp == w.VK_RETURN and solved) grade(4);
+            if (wp == w.VK_RETURN and solved) {
+                if (guided()) tryRecall() else grade(4);
+            }
             if (wp == w.VK_F1) showAnswer();
         },
         w.WM_CHAR => {
@@ -387,6 +467,17 @@ const demoBtn = rect(408, 514, 140, 29);
 const clearBtn = rect(337, 48, 57, 27);
 const motionBtn = rect(555, 514, 115, 29);
 const againRecallBtn = rect(677, 514, 115, 29);
+const recallBtn = rect(680, 514, 177, 29);
+const discoverNext = rect(901, 514, 289, 29);
+fn tryRecall() void {
+    reset(index);
+    recall = true;
+}
+fn chooseDrop(choice: core.Drop) void {
+    menu = false;
+    result = choice;
+    pass();
+}
 const returnBtn = rect(207, 310, 175, 29);
 const skipBtn = rect(20, 310, 175, 29);
 const againBtn = rect(670, 322, 248, 31);
@@ -403,6 +494,19 @@ fn rateBtn(k: usize) g.Rect {
 const grades = [_]u32{ 1, 3, 4, 5 };
 fn controls() bool {
     if (held) return true;
+    if (menu) {
+        if (practice.menuItem(mouse)) |choice| chooseDrop(choice) else {
+            menu = false;
+            stroke = .{};
+            refresh();
+        }
+        return true;
+    }
+    if (rect(408, g.bottom - 28, 782, 28).has(mouse)) {
+        details = !details;
+        refresh();
+        return true;
+    }
     for (0..5) |s| if (tab(s).has(mouse)) {
         for (cards, 0..) |c, i| if (c.section == s) {
             length = 0;
@@ -462,6 +566,20 @@ fn controls() bool {
             return true;
         };
     }
+    if (guided()) {
+        if (recallBtn.has(mouse)) {
+            tryRecall();
+            return true;
+        }
+        if (solved) {
+            if (demoBtn.has(mouse)) reset(index);
+            if (discoverNext.has(mouse)) {
+                length = 0;
+                browse(core.Lesson.at(index).?.next().index());
+            }
+            return true;
+        }
+    }
     if (solved) {
         for (grades, 0..) |q, k| if (rateBtn(k).has(mouse)) {
             grade(q);
@@ -479,6 +597,7 @@ fn controls() bool {
     }
     if (motionBtn.has(mouse) and !hidden()) {
         reduced = !reduced;
+        demo = false;
         started = g.now();
         refresh();
         return true;
@@ -773,8 +892,17 @@ fn lessonGuide(c: core.Card) void {
 }
 fn related(out: *[cards.len]usize) usize {
     var n: usize = 0;
+    const scene = if (guided()) core.Lesson.at(index) else null;
     for (cards, 0..) |other, i| {
-        if (i == index or other.section != card().section or !std.mem.eql(u8, other.target, card().target)) continue;
+        if (i == index or other.section != card().section) continue;
+        const include = if (scene == .words)
+            std.mem.eql(u8, other.target, "Page text") or std.mem.eql(u8, other.target, "Page paragraph")
+        else if (scene == .column)
+            (other.action.moves() or other.action == .triple) and
+                (std.mem.eql(u8, other.target, "Console output") or std.mem.eql(u8, other.target, "Console row"))
+        else
+            std.mem.eql(u8, other.target, card().target);
+        if (!include) continue;
         out[n] = i;
         n += 1;
     }
@@ -792,21 +920,23 @@ fn relatedAt(p: Point) ?usize {
 fn comparison() void {
     var ids: [cards.len]usize = undefined;
     const n = related(&ids);
-    text(rect(408, 548, 770, 20), 14, .bold, ink, .start, "Related gestures");
+    text(rect(408, 548, 770, 20), 14, .bold, ink, .start, if (guided()) switch (core.Lesson.at(index).?) {
+        .words => "Other ways to select text in Firefox",
+        .column => "Other ways to select terminal output",
+        else => "Other ways to work with this file",
+    } else "Related gestures");
     g.frame(rect(408, 568, 782, 21 + int(n) * rowHeight), rule, paper);
     box(rect(409, 569, 780, 19), slate);
-    label(415, 567, 92, "Section", ink);
-    label(508, 567, 161, "Target", ink);
+    label(415, 567, 251, if (hidden()) "Target" else "Gesture", ink);
     label(677, 567, 504, "Result", ink);
     for (ids[0..n], 0..) |i, k| {
         const r = comparisonRow(k);
         const item = cards[i];
         if (hot(r)) box(r, hoverFill);
-        label(415, r.y, 90, core.sections[item.section], muted);
-        label(508, r.y, 161, item.target, muted);
+        label(415, r.y, 249, if (hidden()) item.target else if (item.mods == .none) item.action.label() else fmt("{s} + {s}", .{ item.mods.label(), item.action.label() }), if (hidden()) muted else blue);
         label(677, r.y, 504, item.goal, ink);
     }
-    for ([_]i32{ 501, 670 }) |x| line(x, 569, x, 588 + int(n) * rowHeight, 1, slate);
+    line(670, 569, 670, 588 + int(n) * rowHeight, 1, slate);
     if (n == 0) label(415, 590, 700, "No other lessons use this target.", muted);
 }
 fn library() void {
@@ -883,12 +1013,17 @@ fn draw() void {
         text(rect(x, 48, 380 - x, 30), 18, .bold, ink, .start, if (mode == .exam) "Blind exam" else "Due today - all sections");
         label(x, 85, 380 - x, fmt("Question {d} of {d}     |     {d} clean recalls", .{ @min(pos + 1, total), total, score }), ink);
         meter(x, 115, 380 - x, pos, total, blue);
-        text(rect(x, 139, 380 - x, 143), 15, .normal, muted, .wrap, "Recall the gesture from its goal and target. Start on A. For a drag, finish on B.\n\nA miss, skip or reveal keeps the lesson due. Complete the move, then rate your recall.");
+        text(rect(x, 139, 380 - x, 143), 15, .normal, muted, .wrap, "Recall the gesture from its goal. Try it in the practice area.\n\nA miss, skip or reveal keeps the lesson due. Complete the gesture, then rate your recall.");
         button(returnBtn, "Exit to library (Esc)", false);
         if (!summary and !solved) button(skipBtn, "Skip and mark missed", false);
     }
     const h = history[index];
-    label(412, g.bottom - 25, 775, if (!saved) "Progress could not be saved to the Windows registry." else fmt("SM-2     |     Attempts: {d}     |     Streak: {d}     |     Ease: {d}%     |     Interval: {d}d     |     {s}", .{ h.attempts, h.streak, h.ease, h.interval, if (h.attempts == 0) @as([]const u8, "New lesson") else if (due(index)) "Due now" else "Scheduled" }), if (saved) muted else warning);
+    const overDetails = hot(rect(408, g.bottom - 28, 782, 28));
+    const status: []const u8 = if (h.attempts == 0) "New lesson" else if (due(index)) "Due now" else "Scheduled";
+    label(412, g.bottom - 25, 775, if (!saved) "Progress could not be saved to the Windows registry." else if (details)
+        fmt("SM-2     |     Attempts: {d}     |     Streak: {d}     |     Ease: {d}%     |     Interval: {d}d     |     {s}", .{ h.attempts, h.streak, h.ease, h.interval, status })
+    else
+        fmt("{s}    |    {s}    |    Review details", .{ if (guided()) @as([]const u8, "Guided practice") else "Recall", status }), if (!saved) warning else if (overDetails) blue else muted);
     if (summary) {
         text(rect(408, 165, 782, 42), 23, .bold, success, .center, if (total == 0) "All caught up" else "Session complete");
         text(rect(408, 214, 782, 30), 17, .bold, ink, .center, if (total == 0) "No reviews are due right now." else fmt("{d} of {d} recalled without help", .{ score, total }));
@@ -896,8 +1031,40 @@ fn draw() void {
         button(againBtn, if (total == 0) "Explore the library" else if (mode == .exam) "Another exam" else "Check due lessons", true);
         return;
     }
-    lessonGuide(c);
-    stage();
+    if (core.Lesson.at(index)) |lesson| {
+        practice.draw(.{
+            .lesson = lesson,
+            .hidden = hidden(),
+            .solved = solved,
+            .menu = menu,
+            .result = result,
+            .message = message,
+            .mouse = if (solved) endpoint else mouse,
+            .stroke = stroke,
+            .down = held,
+            .keys = mods(),
+            .demo = demo,
+            .phase = phase,
+        });
+        if (menu) return;
+        if (guided()) {
+            button(recallBtn, "Try from memory", solved);
+            if (solved) {
+                button(demoBtn, "Practice again", false);
+                button(discoverNext, switch (lesson.next()) {
+                    .choose => "Try choosing on drop >",
+                    .copy => "Try copying the file >",
+                    .move => "Try moving the file >",
+                    .words => "Try selecting whole words >",
+                    .column => "Try selecting a column >",
+                }, false);
+                return;
+            }
+        }
+    } else {
+        lessonGuide(c);
+        stage();
+    }
     if (solved) {
         for ([_][]const u8{ "Again", "Hard", "Good", "Easy" }, 0..) |s, k| {
             var next = h;
@@ -905,7 +1072,11 @@ fn draw() void {
             button(rateBtn(k), if (next.interval == 0) fmt("{s} (today)", .{s}) else fmt("{s} ({d}d)", .{ s, next.due -| day }), k == 2);
         }
     } else {
-        button(demoBtn, if (hidden()) "Show answer (F1)" else "Replay demo (F1)", true);
+        const demoLabel: []const u8 = if (hidden()) "Show answer (F1)" else if (reduced and core.Lesson.at(index) != null)
+            (if (demo) "Practice (F1)" else "Show result (F1)")
+        else
+            "Watch demo (F1)";
+        button(demoBtn, demoLabel, true);
         if (!hidden()) button(motionBtn, if (reduced) "Motion: off" else "Motion: on", false);
         if (hint) button(againRecallBtn, "Again (today)", false);
         if (mode == .learn) {

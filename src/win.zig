@@ -7,18 +7,8 @@ pub const w = @cImport({
     @cInclude("dwmapi.h");
 });
 pub const Point = core.Point;
-pub const Rect = struct {
-    x: i32,
-    y: i32,
-    width: i32,
-    height: i32,
-    pub fn has(r: Rect, p: Point) bool {
-        return p.x >= r.x and p.x < r.x + r.width and p.y >= r.y and p.y < r.y + r.height;
-    }
-};
-pub fn rect(x: i32, y: i32, wide: i32, tall: i32) Rect {
-    return .{ .x = x, .y = y, .width = wide, .height = tall };
-}
+pub const Rect = core.Rect;
+pub const rect = core.rect;
 pub fn int(n: anytype) i32 {
     return @intCast(n);
 }
@@ -110,10 +100,19 @@ pub fn line(x: i32, y: i32, xx: i32, yy: i32, weight: i32, color: u32) void {
 }
 pub const Face = enum { normal, bold, mono };
 pub const Align = enum { start, center, wrap };
-pub fn text(r: Rect, size: usize, face: Face, color: u32, align_: Align, s: []const u8) void {
+fn selectFont(size: usize, face: Face) void {
     const font = &fonts[size][@intFromEnum(face)];
     if (font.* == null) font.* = w.CreateFontA(-int(size), 0, 0, 0, if (face == .bold) 650 else 400, 0, 0, 0, w.DEFAULT_CHARSET, 0, 0, w.CLEARTYPE_QUALITY, 0, if (face == .mono) "Consolas" else "Segoe UI");
     _ = w.SelectObject(dc, font.*);
+}
+pub fn textWidth(size: usize, face: Face, s: []const u8) i32 {
+    selectFont(size, face);
+    var extent: w.SIZE = undefined;
+    if (w.GetTextExtentPoint32A(dc, s.ptr, int(s.len), &extent) == 0) return 0;
+    return extent.cx;
+}
+pub fn text(r: Rect, size: usize, face: Face, color: u32, align_: Align, s: []const u8) void {
+    selectFont(size, face);
     _ = w.SetTextColor(dc, rgb(color));
     var area = w.RECT{ .left = r.x, .top = r.y, .right = r.x + r.width, .bottom = r.y + r.height };
     const flags: u32 = switch (align_) {

@@ -149,6 +149,98 @@ pub const Point = struct {
         return @abs(p.x - b.x) > n or @abs(p.y - b.y) > n;
     }
 };
+
+pub const Rect = struct {
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    pub fn has(r: Rect, p: Point) bool {
+        return p.x >= r.x and p.x < r.x + r.width and p.y >= r.y and p.y < r.y + r.height;
+    }
+};
+pub fn rect(x: i32, y: i32, wide: i32, tall: i32) Rect {
+    return .{ .x = x, .y = y, .width = wide, .height = tall };
+}
+
+pub const Lesson = enum {
+    choose,
+    copy,
+    move,
+    words,
+    column,
+
+    // Look up the existing curriculum by its stable identity, independent of row order.
+    pub fn index(lesson: Lesson) usize {
+        const ids = comptime blk: {
+            @setEvalBranchQuota(50000);
+            var result: [5]usize = undefined;
+            for ([_][]const u8{ "Choose what happens on drop", "Force a copy", "Force a move", "Select by whole words", "Select a rectangular block" }, 0..) |goal, k| {
+                const section = [_]usize{ 0, 0, 0, 3, 2 };
+                for (cards, 0..) |c, i| {
+                    if (c.section == section[k] and std.mem.eql(u8, c.goal, goal)) {
+                        result[k] = i;
+                        break;
+                    }
+                } else @compileError("Missing practice lesson: " ++ goal);
+            }
+            break :blk result;
+        };
+        return ids[@intFromEnum(lesson)];
+    }
+    pub fn at(i: usize) ?Lesson {
+        for (std.enums.values(Lesson)) |lesson| if (i == lesson.index()) return lesson;
+        return null;
+    }
+    pub fn next(lesson: Lesson) Lesson {
+        return switch (lesson) {
+            .choose => .copy,
+            .copy => .move,
+            .move => .words,
+            .words => .column,
+            .column => .choose,
+        };
+    }
+};
+
+pub const Drop = enum {
+    copy,
+    move,
+    shortcut,
+    cancel,
+
+    pub fn preview(button: Action, keys: u8, across_drives: bool) ?Drop {
+        if (button != .click) return null;
+        return switch (keys) {
+            0 => if (across_drives) .copy else .move,
+            1 => .copy,
+            2 => .move,
+            3, 4 => .shortcut,
+            else => null,
+        };
+    }
+};
+
+pub fn spans(first: i32, last: i32, low: i32, high: i32) bool {
+    return @min(first, last) == low and @max(first, last) == high;
+}
+
+// Terminal selection is inclusive, in cells. The status column starts after the names.
+pub const Block = struct {
+    pub const grid = rect(461, 305, 660, 108);
+    pub const cell = 11;
+    pub const row = 36;
+    pub const nameLen = 10;
+    pub fn col(p: Point) i32 {
+        return @divFloor(p.x - grid.x, cell);
+    }
+    pub fn line(p: Point) i32 {
+        return @divFloor(p.y - grid.y, row);
+    }
+    pub fn matches(a: Point, b: Point) bool {
+        return spans(line(a), line(b), 0, 2) and spans(col(a), col(b), 0, nameLen - 1);
+    }
+};
 pub const Stroke = struct {
     button: Action = .click,
     mods: u8 = 0,
@@ -198,6 +290,33 @@ test "classic intervals, failure and ease floor" {
     try std.testing.expectEqual(123, r.due);
     r.grade(4, 123);
     try std.testing.expectEqual(1, r.interval);
+}
+test "guided route matches the curriculum and visits all five scenes" {
+    var current: Lesson = .choose;
+    var seen = [_]bool{false} ** cards.len;
+    for ([_]Action{ .rightDrag, .drag, .drag, .words, .drag }, [_]Mods{ .none, .ctrl, .shift, .none, .alt }) |action, keys| {
+        const i = current.index();
+        try std.testing.expect(!seen[i] and Lesson.at(i) == current);
+        try std.testing.expect(cards[i].action == action and cards[i].mods == keys);
+        seen[i] = true;
+        current = current.next();
+    }
+    try std.testing.expect(current == .choose);
+}
+test "drop preview follows held keys and drive boundaries" {
+    try std.testing.expect(Drop.preview(.click, 1, false) == .copy);
+    try std.testing.expect(Drop.preview(.click, 0, false) == .move);
+    try std.testing.expect(Drop.preview(.click, 2, true) == .move);
+    try std.testing.expect(Drop.preview(.click, 0, true) == .copy);
+    try std.testing.expect(Drop.preview(.right, 0, false) == null);
+}
+test "rectangular selection accepts either diagonal but excludes trailing spaces" {
+    const start = Point{ .x = Block.grid.x, .y = Block.grid.y };
+    const end = Point{ .x = start.x + Block.cell * Block.nameLen - 1, .y = start.y + Block.grid.height - 1 };
+    try std.testing.expect(Block.matches(start, end) and Block.matches(end, start));
+    try std.testing.expect(Block.matches(.{ .x = end.x, .y = start.y }, .{ .x = start.x, .y = end.y }));
+    try std.testing.expect(!Block.matches(start, .{ .x = end.x + 1, .y = end.y }));
+    try std.testing.expect(!Block.matches(start, .{ .x = end.x, .y = end.y - Block.row }));
 }
 test "unique curriculum keys and coverage" {
     var counts = [_]usize{0} ** sections.len;

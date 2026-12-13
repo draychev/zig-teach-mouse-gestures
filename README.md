@@ -8,11 +8,15 @@ Run the appropriate `.exe` directly. Most Intel and AMD PCs use x64. No installe
 
 ![Mouse Atlas showing Terminal rectangle selection, with just the worker names highlighted](preview.png)
 
-## Start with three discoveries
+## Start with five guided lessons
 
-1. **Windows → Choose what happens on drop.** Hold the right button on A, drag to B and release. In Explorer, this lets you choose the operation *after* dragging.
-2. **Firefox → Select by whole words.** Tap once, press again and keep the button down. Move to B before releasing. In actual text, try dragging backward as well.
-3. **Terminal → Select a rectangular block.** Hold Alt and drag from A to B to isolate a column. Compare with an ordinary drag, then try holding the third click to select by line.
+1. **Windows → Choose what happens on drop.** Right-drag Report.txt from Documents to Archive. Release, then choose Copy, Move, Create shortcut or Cancel.
+2. **Windows → Force a copy.** Hold Ctrl and left-drag the file between folders on the same drive. Release the mouse first. Find the file in both folders.
+3. **Windows → Force a move.** Hold Shift and left-drag the file to the other drive. Watch it leave Documents.
+4. **Firefox → Select by whole words.** Double-click “the” and hold the second press. Drag through “train” to select “the morning train”. Try it in reverse.
+5. **Terminal → Select a rectangular block.** Hold Alt and drag diagonally across all three worker names. Compare the selection with an ordinary drag.
+
+These five lessons open in guided practice. Watch the key and mouse button respond as you work, or press F1 for a demo. With motion off, F1 shows the result. Practice freely, follow the suggested lesson, or choose **Try from memory** to hide the instructions. Only rated recall changes your review schedule. Click **Review details** in the status bar to inspect your intervals.
 
 The project was inspired by [Hidden vocabulary of the mouse](https://pluralist.net/t/hidden-vocabulary-of-the-mouse-2026-11-30/366). The goal is comprehensive, practical mastery: a fast, compact, native trainer with rich visual examples, hands-on exams and long-term review. Prefer teaching a useful effect clearly over making the program smaller at the expense of understanding.
 
@@ -26,8 +30,8 @@ The project was inspired by [Hidden vocabulary of the mouse](https://pluralist.n
 | Firefox | 45 | Navigation, tab management, Split View, link text, table cells, autoscroll and bookmarks |
 | M720 | 16 | Ratchet and free-spin, wheel press and tilt, thumb buttons, custom gesture mappings and timing |
 
-- **Learn:** choose a lesson. The goal and target form the question, with the gesture hidden. Try the gesture from memory on the practice pad, or select **Show answer** (`F1`) to reveal the keycaps, highlighted mouse controls and animated demo. After revealing, practice the gesture or choose **Again (today)** to move on and keep it due.
-- **Exam:** ten randomly selected tasks from the current section, with the input instructions hidden. Start on A; for a drag, release on B. For shake, keep holding and reverse sideways three times. For autoscroll, click and release the wheel before moving to B. `F1` reveals the answer. **Skip** records a miss if the hardware is unavailable.
+- **Learn:** select a lesson or type to filter. Outside the five guided lessons, try the gesture from memory on the practice pad, or select **Show answer** (`F1`) to reveal the keycaps, highlighted mouse controls and animated demo. After revealing, practice the gesture or choose **Again (today)** to move on and keep it due.
+- **Exam:** ten randomly selected tasks from the current section, with the input instructions hidden. Interact directly with the sample files or text in the five scenes. On a lettered pad, start on A and finish drags on B. For shake, keep holding and reverse sideways three times. For autoscroll, click and release the wheel before moving to B. `F1` reveals the answer. **Skip** records a miss if the hardware is unavailable.
 - **Rate:** after a match, pick Again, Hard, Good (`Enter`) or Easy. The buttons preview the next due date in days. A miss or revealed answer keeps the rated lesson due today. The exam score counts unaided successes rated Hard or better.
 - **Review:** a shuffled session of all due lessons across all tabs. Repeat Review for remaining misses. Green dots mark scheduled lessons, orange dots mark due lessons. `Esc` exits a session or clears the filter.
 
