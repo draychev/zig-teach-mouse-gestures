@@ -77,7 +77,7 @@ fn card() core.Card {
     return cards[index];
 }
 fn hidden() bool {
-    return mode != .learn and !hint and !solved;
+    return !hint and !solved;
 }
 fn refresh() void {
     _ = w.InvalidateRect(g.window, null, 0);
@@ -85,6 +85,16 @@ fn refresh() void {
 fn release() void {
     held = false;
     if (w.GetCapture() == g.window) _ = w.ReleaseCapture();
+}
+fn showAnswer() void {
+    if (summary or solved or held) return;
+    hint = true;
+    wait = 0;
+    auto = false;
+    stroke = .{};
+    message = "";
+    started = g.now();
+    refresh();
 }
 fn reset(i: usize) void {
     release();
@@ -161,7 +171,7 @@ fn session(m: Mode) void {
     reset(if (summary) index else queue[0]);
 }
 fn grade(q: u32) void {
-    if (!solved or summary) return;
+    if (summary or (!solved and (!hint or q != 1))) return;
     day = g.today();
     history[index].id = card().id;
     history[index].grade(if (missed or hint) @min(q, 2) else q, day);
@@ -178,7 +188,7 @@ fn grade(q: u32) void {
     } else reset(queue[pos]);
 }
 fn fail(reason: []const u8) void {
-    message = reason;
+    message = if (hidden()) "That did not match. Try again or show the answer." else reason;
     missed = true;
     auto = false;
     wait = 0;
@@ -225,10 +235,10 @@ fn finish(b: Action) void {
     if (stroke.mods != @intFromEnum(c.mods) or mods() != stroke.mods) return fail("Check the modifier keys. Hold them through release.");
     if (!stroke.moved and stroke.clicks < c.action.count()) {
         wait = g.now() + w.GetDoubleClickTime();
-        message = "Keep the rhythm at the same spot...";
+        message = if (hidden()) "" else "Keep the rhythm at the same spot...";
         return;
     }
-    if (!stroke.matches(c.action)) return fail(if (hidden()) "Different gesture recorded. Retry or reveal the answer." else if (c.action == .shake) "Hold left and change direction three times." else if (c.action.moves()) "Check the button and hold the final press while moving." else "Check the button, click count and movement.");
+    if (!stroke.matches(c.action)) return fail(if (c.action == .shake) "Hold left and change direction three times." else if (c.action.moves()) "Check the button and hold the final press while moving." else "Check the button, click count and movement.");
     if (c.action == .auto) {
         auto = true;
         message = "Now move to B without holding a button.";
@@ -353,11 +363,7 @@ fn proc(hwnd: w.HWND, msg: u32, wp: w.WPARAM, lp: w.LPARAM) callconv(.winapi) w.
             if ((wp == w.VK_RIGHT or wp == w.VK_DOWN) and mode == .learn) step(false);
             if ((wp == w.VK_LEFT or wp == w.VK_UP) and mode == .learn) step(true);
             if (wp == w.VK_RETURN and solved) grade(4);
-            if (wp == w.VK_F1 and !summary and !solved) {
-                hint = mode != .learn;
-                started = g.now();
-                refresh();
-            }
+            if (wp == w.VK_F1) showAnswer();
         },
         w.WM_CHAR => {
             if (mode == .learn) {
@@ -380,6 +386,7 @@ const nextBtn = rect(1098, 514, 92, 29);
 const demoBtn = rect(408, 514, 140, 29);
 const clearBtn = rect(337, 48, 57, 27);
 const motionBtn = rect(555, 514, 115, 29);
+const againRecallBtn = rect(677, 514, 115, 29);
 const returnBtn = rect(207, 310, 175, 29);
 const skipBtn = rect(20, 310, 175, 29);
 const againBtn = rect(670, 322, 248, 31);
@@ -463,10 +470,11 @@ fn controls() bool {
         return true;
     }
     if (demoBtn.has(mouse)) {
-        if (mode != .learn) hint = true;
-        started = g.now();
-        message = "";
-        refresh();
+        showAnswer();
+        return true;
+    }
+    if (hint and againRecallBtn.has(mouse)) {
+        grade(1);
         return true;
     }
     if (motionBtn.has(mouse) and !hidden()) {
@@ -710,10 +718,6 @@ fn stage() void {
         dot(x, y, 3, c);
     }
 }
-fn shortcut(c: core.Card) []const u8 {
-    if (c.mods == .none) return c.action.label();
-    return fmt("{s} + {s}", .{ c.mods.label(), c.action.label() });
-}
 fn instruction(a: Action) []const u8 {
     return switch (a) {
         .click => "Left-click the target.",
@@ -743,8 +747,8 @@ fn lessonGuide(c: core.Card) void {
     label(418, 79, 760, fmt("Target  /  {s}", .{c.target}), muted);
     g.frame(rect(408, 109, 782, 94), slate, 0xf6f9fc);
     if (hidden()) {
-        text(rect(418, 115, 760, 32), 16, .bold, ink, .start, "Recall the gesture that achieves this result.");
-        label(418, 151, 760, "Press F1 to reveal the keys and mouse action.", muted);
+        text(rect(418, 115, 760, 32), 16, .bold, ink, .start, "Which keys and mouse action achieve this result?");
+        label(418, 151, 760, "Try it on A, or select Show answer (F1).", muted);
         return;
     }
 
@@ -769,15 +773,11 @@ fn lessonGuide(c: core.Card) void {
 }
 fn related(out: *[cards.len]usize) usize {
     var n: usize = 0;
-    // Compare the same target first, then the same input in other contexts.
-    for (0..2) |passNo| for (cards, 0..) |other, i| {
-        if (i == index) continue;
-        const same = other.section == card().section and std.mem.eql(u8, other.target, card().target);
-        if (if (passNo == 0) same else !same and other.action == card().action and other.mods == card().mods) {
-            out[n] = i;
-            n += 1;
-        }
-    };
+    for (cards, 0..) |other, i| {
+        if (i == index or other.section != card().section or !std.mem.eql(u8, other.target, card().target)) continue;
+        out[n] = i;
+        n += 1;
+    }
     return @min(n, @as(usize, @intCast(@divTrunc(g.bottom - 615, rowHeight))));
 }
 fn comparisonRow(k: usize) g.Rect {
@@ -797,19 +797,17 @@ fn comparison() void {
     box(rect(409, 569, 780, 19), slate);
     label(415, 567, 92, "Section", ink);
     label(508, 567, 161, "Target", ink);
-    label(677, 567, 274, "Result", ink);
-    label(960, 567, 222, "Gesture", ink);
+    label(677, 567, 504, "Result", ink);
     for (ids[0..n], 0..) |i, k| {
         const r = comparisonRow(k);
         const item = cards[i];
         if (hot(r)) box(r, hoverFill);
         label(415, r.y, 90, core.sections[item.section], muted);
         label(508, r.y, 161, item.target, muted);
-        label(677, r.y, 274, item.goal, ink);
-        label(960, r.y, 222, shortcut(item), blue);
+        label(677, r.y, 504, item.goal, ink);
     }
-    for ([_]i32{ 501, 670, 953 }) |x| line(x, 569, x, 588 + int(n) * rowHeight, 1, slate);
-    if (n == 0) label(415, 590, 700, "No other lessons use this target or input.", muted);
+    for ([_]i32{ 501, 670 }) |x| line(x, 569, x, 588 + int(n) * rowHeight, 1, slate);
+    if (n == 0) label(415, 590, 700, "No other lessons use this target.", muted);
 }
 fn library() void {
     const x = g.left + 8;
@@ -823,13 +821,11 @@ fn library() void {
     button(clearBtn, "Clear", false);
     g.frame(rect(x, 82, 394 - x, g.bottom - 113), rule, paper);
     box(rect(x + 1, 83, 392 - x, 25), 0xf1f3f5);
-    const wide = g.left <= -200;
-    const col = if (wide) @max(-8, 55 + @divTrunc(g.left + 200, 3)) else @max(175, 242 + @divTrunc(g.left, 2));
+    const col = @max(175, 242 + @divTrunc(g.left, 2));
     const goalX = x + 8;
     label(goalX, 84, col - goalX - 4, "Lesson", ink);
-    const targetWidth = (if (wide) @as(i32, 190) else 370) - col - 10;
+    const targetWidth = 370 - col - 10;
     label(col + 7, 84, targetWidth, "Target", ink);
-    if (wide) label(197, 84, 180, "Gesture", ink);
     for (0..@min(rows, n - first)) |k| {
         const i = ids[first + k];
         const r = rowRect(k);
@@ -837,11 +833,9 @@ fn library() void {
         if (index == i or over) box(r, if (index == i) selected else hoverFill);
         label(goalX, r.y, col - goalX - 2, cards[i].goal, ink);
         label(col + 7, r.y, targetWidth, cards[i].target, muted);
-        if (wide) label(197, r.y, 171, shortcut(cards[i]), blue);
         if (history[i].attempts > 0) dot(374, r.y + 11, 4, if (due(i)) warning else success);
     }
     line(col, 83, col, g.bottom - 32, 1, slate);
-    if (wide) line(190, 83, 190, g.bottom - 32, 1, slate);
     if (n > rows) {
         box(rect(382, list.y, 11, list.height), 0xf2f2f2);
         box(thumb(n), if (scrolling or (mouse.x >= 382 and list.has(mouse))) muted else 0xbcbcbc);
@@ -907,12 +901,13 @@ fn draw() void {
     if (solved) {
         for ([_][]const u8{ "Again", "Hard", "Good", "Easy" }, 0..) |s, k| {
             var next = h;
-            next.grade(if (missed or hint) 2 else grades[k], day);
+            next.grade(if (missed or hint) @min(grades[k], 2) else grades[k], day);
             button(rateBtn(k), if (next.interval == 0) fmt("{s} (today)", .{s}) else fmt("{s} ({d}d)", .{ s, next.due -| day }), k == 2);
         }
     } else {
-        button(demoBtn, if (hidden()) "Reveal (F1)" else "Replay demo (F1)", true);
+        button(demoBtn, if (hidden()) "Show answer (F1)" else "Replay demo (F1)", true);
         if (!hidden()) button(motionBtn, if (reduced) "Motion: off" else "Motion: on", false);
+        if (hint) button(againRecallBtn, "Again (today)", false);
         if (mode == .learn) {
             button(prevBtn, "< Previous", false);
             button(nextBtn, "Next >", false);
